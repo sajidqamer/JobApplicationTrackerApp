@@ -30,7 +30,7 @@ Close out the project by putting real Neon data behind the completed UI, proving
 **Out of scope**
 
 - TanStack Query / `src/lib/query` — **user decision (2026-12-05):** the 9.2 swap keeps the `useFocusEffect` + useState pattern; hooks keep their call signatures. `lib/query` stays an empty placeholder.
-- iOS and Android release builds — **user decision (2026-12-05):** this machine has no emulator and local release builds need Android SDK/Xcode toolchains that are out of reach; EAS cloud setup is deliberately not taken on during the stage. 9.4 completes the quality gate and *records* release builds as the explicit post-merge next step (progress.md §11).
+- iOS and Android release builds — **user decision (2026-12-05):** this machine has no emulator and local release builds need Android SDK/Xcode toolchains that are out of reach; EAS cloud setup is deliberately not taken on during the stage. 9.4 completes the quality gate and _records_ release builds as the explicit post-merge next step (progress.md §11).
 - Realtime and AI Gateway — cut by the Part B scope note.
 - Forgot-password, social sign-in — cut by the 2026-12-03 scope reduction.
 - Any redesign of completed screens — screens, hooks, and components keep their Stage 0–7 visuals and interaction contracts; only the data layer underneath changes.
@@ -39,16 +39,16 @@ Close out the project by putting real Neon data behind the completed UI, proving
 
 ### On completed stages (all satisfied)
 
-| Dependency                                                                                                                    | Source           | Status |
-| ------------------------------------------------------------------------------------------------------------------------------ | ---------------- | ------ |
+| Dependency                                                                                                                                    | Source           | Status |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------ |
 | Drizzle schema + migrations applied to the `development` branch (four domain tables, composite ownership FKs, pgEnums, `profiles.avatar_key`) | 8.2              | ✅     |
-| Zod request/response contracts in `backend/lib/validation/` (Stage 9 owns the endpoints; contracts exist, handlers do not)     | 8.2c             | ✅     |
-| Self-managed Better Auth on the `auth` Neon Function + Expo client (`src/lib/auth/client.ts`, `SessionProvider`)               | 8.3              | ✅     |
-| Server-side session plumbing pattern (module-scope pool, `attachDatabasePool`, hand-rolled CORS, trusted-origin checks)        | 8.3              | ✅     |
-| Repository interfaces + mock implementations — the seam 9.2 swaps (`src/repositories/interfaces/`, `src/repositories/mock/`)   | Stage 5          | ✅     |
-| Domain types without `userId`/`avatarKey` fields (server scopes by session; client types unchanged)                            | Stage 5          | ✅     |
-| Completed Part A UI with `useFocusEffect` data flow (7 feature hooks importing mock singletons)                                | Stages 0–7       | ✅     |
-| Part B stage 8 acceptance passed (env operational, migrations reproducible, auth replaced mock session)                        | Stage 8 closeout | ✅     |
+| Zod request/response contracts in `backend/lib/validation/` (Stage 9 owns the endpoints; contracts exist, handlers do not)                    | 8.2c             | ✅     |
+| Self-managed Better Auth on the `auth` Neon Function + Expo client (`src/lib/auth/client.ts`, `SessionProvider`)                              | 8.3              | ✅     |
+| Server-side session plumbing pattern (module-scope pool, `attachDatabasePool`, hand-rolled CORS, trusted-origin checks)                       | 8.3              | ✅     |
+| Repository interfaces + mock implementations — the seam 9.2 swaps (`src/repositories/interfaces/`, `src/repositories/mock/`)                  | Stage 5          | ✅     |
+| Domain types without `userId`/`avatarKey` fields (server scopes by session; client types unchanged)                                           | Stage 5          | ✅     |
+| Completed Part A UI with `useFocusEffect` data flow (7 feature hooks importing mock singletons)                                               | Stages 0–7       | ✅     |
+| Part B stage 8 acceptance passed (env operational, migrations reproducible, auth replaced mock session)                                       | Stage 8 closeout | ✅     |
 
 ### Phase-to-phase dependencies within Stage 9
 
@@ -112,12 +112,12 @@ Key constraints encoded above:
 
 ## 5. Risks
 
-| Risk                                                                                          | Mitigation                                                                                                                                            |
-| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Data-call session transport differs from the auth Function's cookie/expo-client contract        | Prove the session-verification roundtrip on a stub endpoint in Group 2 before building the endpoint matrix (Group 3–4)                                 |
-| Cross-user data leakage through a missed scoping clause                                        | Composite ownership FKs + D4 server-side session scoping + explicit cross-user curl probes per endpoint in Groups 3–4 and the 9.4 matrix              |
-| Atomic status+event transaction regressing the mock's exact timeline semantics                  | Mirror `statusEventType`/`statusEventTitle` mapping server-side; verify event history is append-only in the 9.1 checks                                 |
-| Avatar upload security (upload to another user's key, oversized/malicious files)                | Server-side authorization derives the key from the session, never the client; validated content type/size; owner-scoped download URLs (9.3)            |
-| Compute cold-start latency making the app feel broken after the swap                            | Regression walk in 9.4 includes perceived responsiveness; loading states from Stage 2 components already exist for async waits                        |
-| Neon deploy root `.env.local` side effect leaking credentials into git                          | D3 fold-back step is an explicit numbered task in every group that deploys; credential grep at closeout                                                 |
-| Removing mock fixtures breaking hidden imports                                                  | Mock-import gate grep (only `src/repositories/mock/*` may touch fixtures) rerun at Groups 6 and 9                                                       |
+| Risk                                                                                     | Mitigation                                                                                                                                  |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Data-call session transport differs from the auth Function's cookie/expo-client contract | Prove the session-verification roundtrip on a stub endpoint in Group 2 before building the endpoint matrix (Group 3–4)                      |
+| Cross-user data leakage through a missed scoping clause                                  | Composite ownership FKs + D4 server-side session scoping + explicit cross-user curl probes per endpoint in Groups 3–4 and the 9.4 matrix    |
+| Atomic status+event transaction regressing the mock's exact timeline semantics           | Mirror `statusEventType`/`statusEventTitle` mapping server-side; verify event history is append-only in the 9.1 checks                      |
+| Avatar upload security (upload to another user's key, oversized/malicious files)         | Server-side authorization derives the key from the session, never the client; validated content type/size; owner-scoped download URLs (9.3) |
+| Compute cold-start latency making the app feel broken after the swap                     | Regression walk in 9.4 includes perceived responsiveness; loading states from Stage 2 components already exist for async waits              |
+| Neon deploy root `.env.local` side effect leaking credentials into git                   | D3 fold-back step is an explicit numbered task in every group that deploys; credential grep at closeout                                     |
+| Removing mock fixtures breaking hidden imports                                           | Mock-import gate grep (only `src/repositories/mock/*` may touch fixtures) rerun at Groups 6 and 9                                           |
