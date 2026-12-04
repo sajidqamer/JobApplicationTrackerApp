@@ -38,6 +38,11 @@ export default function RootLayout() {
         stays legible over the lavender background. */}
       <StatusBar style="dark" />
       <Stack>
+        {/* The root entry route redirects immediately (session-gated); its
+          default native header would flash the route name "index" during
+          that moment (user report, 2026-12-05). */}
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+
         {/* The tab screens are full-bleed `Screen` containers; the tab group
           manages its own chrome (Phase 3.2). */}
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
