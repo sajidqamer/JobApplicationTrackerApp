@@ -2,6 +2,8 @@ import { Hono } from "hono";
 
 import { getSession, unauthorizedResponse } from "../../lib/auth";
 import { corsPreflightResponse, withCors } from "../../lib/cors";
+import { applicationsRoutes } from "./routes/applications";
+import { companiesRoutes } from "./routes/companies";
 
 /**
  * Data API Function — Stage 9 Phase 9.1a.
@@ -48,6 +50,11 @@ app.use("*", async (c, next) => {
 app.get("/health", (c) => {
   return c.json({ ok: true, userId: c.get("userId") });
 });
+
+/** Phase 9.1b endpoint groups — companies, applications (incl. atomic status). */
+app.route("/", companiesRoutes);
+app.route("/", applicationsRoutes);
+// Phase 9.1c (timeline, dashboard, profile) mounts here too.
 
 app.notFound((c) => {
   return c.json({ error: { code: "not_found", message: "Unknown API route." } }, 404);

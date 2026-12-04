@@ -66,3 +66,19 @@ export const statusUpdateSchema = z.object({
 });
 
 export type StatusUpdateRequest = z.infer<typeof statusUpdateSchema>;
+
+/**
+ * GET /applications query — the composed list read (ApplicationListOptions,
+ * src/types/application.ts) served server-side: status filter, case-
+ * insensitive search across job title and company name, appliedAt sort.
+ * `companyId` narrows to one company's applications (the repository's
+ * `getApplicationsByCompany`). Everything optional; omitted = step disabled.
+ */
+export const applicationListQuerySchema = z.object({
+  query: z.string().optional(),
+  status: z.union([applicationStatusSchema, z.literal("all")]).optional(),
+  sort: z.enum(["most_recent", "oldest"]).optional(),
+  companyId: uuidIdSchema.optional(),
+});
+
+export type ApplicationListQuery = z.infer<typeof applicationListQuerySchema>;
