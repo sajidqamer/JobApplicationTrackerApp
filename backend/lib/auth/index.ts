@@ -4,6 +4,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
 import { db } from "../db";
 import { user, session, account, verification } from "../../db/schema/better-auth";
+import { profiles } from "../../db/schema/profiles";
 
 /**
  * Better Auth instance — Stage 8 Phase 8.3, shared across Functions in
@@ -43,6 +44,21 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+  },
+  // Every auth user gets a `profiles` row (Phase 9.1b fix): profiles.id is
+  // the Better Auth user id and EVERY ownership column in the domain schema
+  // references it — without this hook, insert operations were blocked.
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          await db
+            .insert(profiles)
+            .values({ id: user.id, fullName: user.name ?? "" })
+            .onConflictDoNothing();
+        },
+      },
+    },
   },
   plugins: [expo()],
   // The Expo client sends `expo-origin` (mapped onto Origin by the expo()

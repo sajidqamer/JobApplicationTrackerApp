@@ -114,8 +114,8 @@ applicationsRoutes.get("/applications", async (c) => {
       ? filteredQuery.orderBy(desc(applicationsTable.appliedAt))
       : sort === "oldest"
         ? filteredQuery.orderBy(asc(applicationsTable.appliedAt))
-        // Natural order = mock insertion order (oldest created first).
-        : filteredQuery.orderBy(asc(applicationsTable.createdAt));
+        : // Natural order = mock insertion order (oldest created first).
+          filteredQuery.orderBy(asc(applicationsTable.createdAt));
   const rows = await orderedQuery;
   return c.json(rows.map((row) => toApplication(row.application)));
 });
@@ -144,9 +144,7 @@ applicationsRoutes.post("/applications", async (c) => {
   const [company] = await db
     .select({ id: companiesTable.id })
     .from(companiesTable)
-    .where(
-      and(eq(companiesTable.id, input.companyId), eq(companiesTable.userId, c.get("userId"))),
-    )
+    .where(and(eq(companiesTable.id, input.companyId), eq(companiesTable.userId, c.get("userId"))))
     .limit(1);
   if (!company) {
     return invalidRequest(c, "invalid_company", "Company not found.");
@@ -185,7 +183,11 @@ applicationsRoutes.patch("/applications/:id", async (c) => {
   }
   const [row] = await db
     .update(applicationsTable)
-    .set({ ...input, appliedAt: input.appliedAt ? new Date(input.appliedAt) : undefined, updatedAt: new Date() })
+    .set({
+      ...input,
+      appliedAt: input.appliedAt ? new Date(input.appliedAt) : undefined,
+      updatedAt: new Date(),
+    })
     .where(and(eq(applicationsTable.id, id), eq(applicationsTable.userId, c.get("userId"))))
     .returning();
   if (!row) {

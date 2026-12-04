@@ -29,10 +29,7 @@ export type ApiEnv = {
 };
 
 /** 400 with the field-level messages the zod parse produced. */
-export function validationError(
-  c: Context,
-  error: z.ZodError,
-): Response {
+export function validationError(c: Context, error: z.ZodError): Response {
   const fields: Record<string, string> = {};
   for (const issue of error.issues) {
     const key = issue.path.length > 0 ? issue.path.join(".") : "_";
@@ -53,11 +50,7 @@ export function validationError(
 }
 
 /** 400 for a well-formed-looking but invalid reference (e.g. foreign id). */
-export function invalidRequest(
-  c: Context,
-  code: string,
-  message: string,
-): Response {
+export function invalidRequest(c: Context, code: string, message: string): Response {
   return c.json({ error: { code, message } }, 400);
 }
 
