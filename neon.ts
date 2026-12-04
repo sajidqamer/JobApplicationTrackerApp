@@ -10,6 +10,23 @@ export default defineConfig({
   auth: false,
   functions: {
     // slug is the permanent identity in the invocation URL — ^[a-z0-9]{1,20}$
+    // The data API hosts companies/applications/timeline/dashboard/profile
+    // under one URL (Stage 9 decision, see specs/progress.md §7): a single
+    // `EXPO_PUBLIC_API_URL` per environment, no per-endpoint Functions.
+    // `DATABASE_URL` is injected by the runtime — no env to declare.
+    api: {
+      name: "data api",
+      source: "backend/functions/api/index.ts",
+      env: {
+        // The api Function imports the shared Better Auth instance for
+        // server-side session verification, so it needs the same secret —
+        // and the same https baseURL: Better Auth derives the cookie name
+        // (`__Secure-` prefix) from baseURL, and without it getSession
+        // looked for a differently-named cookie and every request 401'd.
+        BETTER_AUTH_SECRET: { value: process.env.BETTER_AUTH_SECRET, required: true },
+        BETTER_AUTH_URL: { value: process.env.BETTER_AUTH_URL, required: true },
+      },
+    },
     auth: {
       name: "better auth",
       source: "backend/functions/auth/index.ts",
