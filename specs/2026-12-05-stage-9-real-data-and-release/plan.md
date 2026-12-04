@@ -61,15 +61,16 @@
 
 **Verify:** screen walk matches the Stage 7 behavior contract exactly; `master...HEAD` diff touches no screen under `src/app/` and nothing under `src/components/` (D6); mock-import gate clean; typecheck/lint clean.
 
-## Group 7 — Phase 9.3: Avatar upload — Neon Object Storage (`feat(9.3):`)
+## Group 7 — Phase 9.3: Avatar + company logo upload — Neon Object Storage (`feat(9.3):`)
 
-1. Read the neon-object-storage skill; provision the avatar bucket/resource on the project via MCP (dev-branch-scoped; D5).
-2. Implement server-side upload authorization: only the authenticated user can upload their own avatar — the storage key is derived from the session `userId` server-side, never accepted from the client; validate content type and size; the binary lives only in Object Storage (metadata/key in `profiles.avatar_key`, never in Postgres rows as data).
-3. Implement authorized download: owner-scoped access via URLs that do not expose credentials (presigned or Function-mediated per the skill's guidance).
+1. Read the neon-object-storage skill; provision the bucket/resource on the project via MCP (dev-branch-scoped; D5) covering both profile avatars and company logos (user decision 2026-12-05).
+2. Implement server-side upload authorization: only the authenticated user can upload their own avatar or a logo for one of **their own** companies — the storage key is derived from the session `userId` (and, for logos, the ownership-verified company id) server-side, never accepted from the client; validate content type and size; the binary lives only in Object Storage (metadata/keys in `profiles.avatar_key` / `companies.logo_key`, never in Postgres rows as data).
+3. Implement authorized download: owner-scoped access via URLs that do not expose credentials (presigned or Function-mediated per the skill's guidance); map `logo_key` → `logoUrl` in company responses the same way `avatar_key` → `avatarUrl` works for profiles.
 4. Integrate into the Profile tab: pick image → upload → refresh profile (avatar renders from `avatarUrl`); delete-avatar path removes the obsolete object from storage and clears `avatar_key` (cleanup requirement).
-5. Device QA: upload roundtrip renders the real image; a second user cannot fetch another user's avatar; oversized/wrong-type uploads are rejected with handled messages; delete removes the object.
+5. Integrate into the company form (shared Stage 7 component): pick image on create/edit → upload → company cards and the company detail screen render the logo from `logoUrl`; delete-company (or logo replacement) removes the obsolete object from storage and clears `logo_key`.
+6. Device QA: upload roundtrips render the real images; a second user cannot fetch another user's avatar **or company logo**; oversized/wrong-type uploads are rejected with handled messages; deletes remove the objects.
 
-**Verify:** upload/authz/cleanup boxes in `validation.md` §3 green; typecheck/lint clean; screens otherwise unchanged.
+**Verify:** upload/authz/cleanup boxes in `validation.md` §3 green (avatars + logos); typecheck/lint clean; no screens changed beyond the two sanctioned upload integrations.
 
 ## Group 8 — Phase 9.4: Quality gate (`feat(9.4):` + `docs(9.4):`)
 

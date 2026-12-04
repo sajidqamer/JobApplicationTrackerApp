@@ -10,7 +10,7 @@ Close out the project by putting real Neon data behind the completed UI, proving
 
 - **Phase 9.1 — Backend APIs**: implement Neon Function APIs scoped to the authenticated user: companies (list, detail, create, update, delete with safe behavior when applications reference a company); applications (list, detail, create, update, delete; search, status filtering, sorting); timeline (retrieve and create application events); dashboard (application totals and activity calculations); atomic status updates (application status change and timeline event append in one transaction).
 - **Phase 9.2 — Swap mock repositories**: create Neon implementations of the existing repository interfaces and replace the mock repositories behind them — no UI rewrites; remove development mock authentication and the mock fixtures from the running app; verify every screen still behaves per its existing design and interaction contracts.
-- **Phase 9.3 — Profile avatar upload (Neon Object Storage)**: configure Neon Object Storage for profile images; authorized upload (only the authenticated user can upload their own avatar — server-side authorization); authorized download (avatars accessible to their owner, served via URLs that do not expose credentials); integrate upload into the profile tab; cleanup on avatar delete.
+- **Phase 9.3 — Profile avatar upload (Neon Object Storage)**: configure Neon Object Storage for profile images; authorized upload (only the authenticated user can upload their own avatar — server-side authorization); authorized download (avatars accessible to their owner, served via URLs that do not expose credentials); integrate upload into the profile tab; cleanup on avatar delete. **Extended (user decision 2026-12-05):** the same storage mechanism also serves company brand logos — authorized upload/download/cleanup keyed to the owning user's company records, integrated into the company form.
 - **Phase 9.4 — Quality gate and release builds**: security and cross-user testing; network failure behavior (offline, slow, interrupted connections handled gracefully); full regression walk of all user journeys; TypeScript and lint clean; create iOS and Android release builds.
 
 **Acceptance (roadmap):** all core screens use real Neon data while preserving the completed design, and the app is buildable for release.
@@ -24,7 +24,7 @@ Close out the project by putting real Neon data behind the completed UI, proving
 - `src/repositories/neon/` implementations of `ApplicationRepository`, `CompanyRepository`, `ProfileRepository` behind the existing interfaces, plus a session-aware fetch layer in `src/lib/api/`.
 - Removal of the running app's dependence on mock fixtures (mock files may remain in-tree, quarantined, for future test use).
 - Fixture-equivalent seed data on the `development` branch so device QA exercises realistic content.
-- Neon Object Storage bucket for profile avatars; upload/download/cleanup integrated into the Profile tab.
+- Neon Object Storage bucket for profile avatars **and company logos** (user decision 2026-12-05, added after initial planning); upload/download/cleanup integrated into the Profile tab and the company create/edit form.
 - Cross-user security testing, network-failure behavior testing, full regression walk, full quality gate.
 
 **Out of scope**
@@ -33,7 +33,6 @@ Close out the project by putting real Neon data behind the completed UI, proving
 - iOS and Android release builds — **user decision (2026-12-05):** this machine has no emulator and local release builds need Android SDK/Xcode toolchains that are out of reach; EAS cloud setup is deliberately not taken on during the stage. 9.4 completes the quality gate and *records* release builds as the explicit post-merge next step (progress.md §11).
 - Realtime and AI Gateway — cut by the Part B scope note.
 - Forgot-password, social sign-in — cut by the 2026-12-03 scope reduction.
-- Company logo upload — `companies.logo_key` exists in the schema but no logo UI exists; like `profileResponseSchema`, only the storage-key plumbing pattern is established this stage (avatar first). No new logo feature is added in Stage 9.
 - Any redesign of completed screens — screens, hooks, and components keep their Stage 0–7 visuals and interaction contracts; only the data layer underneath changes.
 
 ## 3. Dependencies
@@ -103,7 +102,7 @@ Key constraints encoded above:
 ## 4. Decisions & Constraints Carried Forward
 
 - **D1 — Atomic status update:** changing an application status updates the row and appends a timeline event in one server-side transaction; historical events are never deleted (mission §8, tech-stack §7). The mock's `updateStatus` semantics are the contract.
-- **D2 — Repository contract preservation:** `DeleteCompanyResult` stays a typed refusal (`{ ok: false, reason: "has_applications", applicationCount }`) — never a thrown error; `ProfileRepository` stays read-only in its interface (avatar write goes through a dedicated storage/profile endpoint, not a repo `update` method added ad hoc).
+- **D2 — Repository contract preservation:** `DeleteCompanyResult` stays a typed refusal (`{ ok: false, reason: "has_applications", applicationCount }`) — never a thrown error; `ProfileRepository` stays read-only in its interface (avatar write goes through a dedicated storage/profile endpoint, not a repo `update` method added ad hoc; the same pattern serves company logos — the company interfaces gain no upload methods, and `companies.logo_key` is mapped to `logoUrl` server-side like the profile's `avatar_key`).
 - **D3 — Credentials server-side only:** connection strings and storage secrets live in server-side env; after every `neon deploy`, the root `.env.local` it writes is folded back into gitignored `backend/.env.local`. The mobile app sees only `EXPO_PUBLIC_*` Function URLs.
 - **D4 — Session-scoped queries:** every data endpoint derives `userId` from the verified Better Auth session, never from client-supplied input; ownership FKs (composite, cross-user-safe) back this up at the schema level.
 - **D5 — Dev-branch data only:** all API traffic during the stage hits the `development` Neon branch; no destructive operations against `production` (MCP rules 5–6).

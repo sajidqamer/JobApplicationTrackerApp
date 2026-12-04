@@ -34,18 +34,19 @@
 
 ## 3. Avatar upload — authorized and scoped (Phase 9.3)
 
-- [ ] Object Storage bucket provisioned for profile avatars, scoped to the `development` branch. _(Group 7)_
-- [ ] Upload is server-authorized: only the authenticated user can upload their own avatar; the storage key is derived from the session server-side (a client-supplied key for another user is rejected). _(Group 7)_
+- [ ] Object Storage bucket provisioned for profile avatars **and company logos**, scoped to the `development` branch. _(Group 7)_
+- [ ] Upload is server-authorized: only the authenticated user can upload their own avatar, or a logo for one of their own companies; storage keys are derived from the session server-side (a client-supplied key for another user/company is rejected). _(Group 7)_
 - [ ] Upload validates content type and size; oversized/malformed files are rejected with a handled message. _(Group 7)_
 - [ ] Download is owner-scoped and served via URLs that do not expose credentials. _(Group 7)_
-- [ ] The binary lives only in Object Storage; `profiles.avatar_key` holds the key; no image data in Postgres. _(Group 7)_
+- [ ] The binaries live only in Object Storage; `profiles.avatar_key` / `companies.logo_key` hold the keys; no image data in Postgres. _(Group 7)_
 - [ ] Profile tab integration: pick image → upload → avatar renders from `avatarUrl`; delete-avatar removes the obsolete object from storage and clears `avatar_key`. _(Group 7)_
-- [ ] Second-user probe: another authenticated user cannot fetch a foreign avatar. _(Group 7)_
+- [ ] Company form integration (user decision 2026-12-05): pick image on create/edit → logo renders from `logoUrl` on company cards and the detail screen; logo replacement or company deletion removes the obsolete object and clears `logo_key`. _(Group 7)_
+- [ ] Second-user probe: another authenticated user cannot fetch a foreign avatar **or company logo**. _(Group 7)_
 
 ## 4. Quality gate (Phase 9.4)
 
 - [ ] Cross-user security matrix: two real accounts verified against **all** endpoints (read, mutate, delete) — no cross-user access anywhere. _(Group 8)_
-- [ ] Network failure behavior: offline, slow, and interrupted connections produce handled states (typed errors, no crashes) on every data path — lists, detail, forms, status update, avatar upload. _(Group 8)_
+- [ ] Network failure behavior: offline, slow, and interrupted connections produce handled states (typed errors, no crashes) on every data path — lists, detail, forms, status update, avatar upload, company logo upload. _(Group 8)_
 - [ ] Full regression walk of all user journeys on device (auth, dashboard, applications, companies, profile); web render + bundle checks as the §8 fallback. _(Group 8)_
 - [ ] Release-build deferral recorded: `specs/progress.md` §11 names iOS/Android release builds as the post-merge next step; no known build blockers remain in the codebase. _(Group 8)_
 
@@ -56,7 +57,7 @@
 - [ ] `npx prettier --check src specs` — clean. _(closeout run)_
 - [ ] App boots and the route walk passes: `/`, `/sign-in`, `/sign-up`, `/home`, `/applications`, `/companies`, `/profile`. _(closeout run)_
 - [ ] DoD 6 (no unnecessary dependencies): `master...HEAD` package.json diff contains only what Groups 2–7 justified, each noted in progress.md §7. _(closeout run)_
-- [ ] DoD 7 (no unrelated screens modified): `master...HEAD` diff touches no screen under `src/app/` and nothing under `src/components/` except the sanctioned Phase 9.3 avatar integration. _(closeout run)_
+- [ ] DoD 7 (no unrelated screens modified): `master...HEAD` diff touches no screen under `src/app/` and nothing under `src/components/` except the sanctioned Phase 9.3 avatar and company-logo upload integrations. _(closeout run)_
 - [ ] No credentials in tracked files — credential grep over the diff clean (incl. the D3 `.env.local` fold-backs). _(closeout run)_
 
 ## 6. Merge readiness
