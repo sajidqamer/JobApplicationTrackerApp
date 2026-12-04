@@ -275,6 +275,8 @@ The AI coding agent must follow these rules throughout development:
 
 ## 5. Current Phase Tracker
 
+> Stage 9 planning package committed 2026-12-05 (`docs(9.0):`, `8b4c270`) on `feature/stage-9-real-data-and-release`: `specs/2026-12-05-stage-9-real-data-and-release/{plan,requirements,validation}.md`. User decisions recorded: 9.2 keeps the `useFocusEffect` pattern (no TanStack Query, D7); 9.4 is a verification gate with iOS/Android release builds deferred to post-merge (D8). Implementation starts at plan.md Group 2 (Phase 9.1a API foundation).
+
 Use this section to identify the exact phase currently being implemented.
 
 | Field             | Value                                                                 |
