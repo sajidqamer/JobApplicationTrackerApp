@@ -8,17 +8,17 @@
 
 ## 1. Backend APIs scoped to the authenticated user (Phase 9.1)
 
-- [ ] Shared Function plumbing exists: server-side session verification, shared CORS/trusted-origin handling, shared Drizzle helper; every data endpoint derives `userId` from the verified session (D4). _(Group 2)_
-- [ ] App→API base-URL convention recorded in progress.md §7; `backend/.env.example` updated with no real values. _(Group 2)_
-- [ ] Companies endpoints (list, detail, create, update, delete) return contract-valid responses per `backend/lib/validation/company-schemas.ts`; delete refuses with the typed `has_applications` shape when applications exist. _(Group 3)_
-- [ ] Applications endpoints (list with query/status/sort, detail, create, update, delete) return contract-valid responses per `application-schemas.ts`. _(Group 3)_
-- [ ] Atomic status update proven: one transaction mutates the application row and appends exactly one timeline event; historical events are never deleted (D1). _(Group 3)_
-- [ ] Timeline endpoints: list events for an application (chronological, ownership-scoped) and create event. _(Group 4)_
-- [ ] Dashboard endpoint: totals and 7d/30d activity computed from `applications` rows — verified by hand against seeded data; no derived count columns exist (tech-stack §7). _(Group 4)_
-- [ ] Profile read endpoint returns the `profileResponseSchema` shape; the storage key never appears in any response. _(Group 4)_
-- [ ] Cross-user probes (curl, two test users): foreign ids are rejected/unreachable on every endpoint — not just filtered out. _(Groups 3–4)_
-- [ ] Validation failures (missing fields, bad enum values, malformed ids, bad URLs/dates) produce handled error shapes, not 500s. _(Groups 3–4)_
-- [ ] Migrations/env discipline held: no destructive operations against the default branch; every `neon deploy`'s root `.env.local` folded back into `backend/.env.local` (D3/D5). _(all 9.1 groups)_
+- [x] Shared Function plumbing exists: server-side session verification, shared CORS/trusted-origin handling, shared Drizzle helper; every data endpoint derives `userId` from the verified session (D4). _(Group 2)_
+- [x] App→API base-URL convention recorded in progress.md §7; `backend/.env.example` updated with no real values. _(Group 2)_
+- [x] Companies endpoints (list, detail, create, update, delete) return contract-valid responses per `backend/lib/validation/company-schemas.ts`; delete refuses with the typed `has_applications` shape when applications exist. _(Group 3)_
+- [x] Applications endpoints (list with query/status/sort, detail, create, update, delete) return contract-valid responses per `application-schemas.ts`. _(Group 3)_
+- [x] Atomic status update proven: one transaction mutates the application row and appends exactly one timeline event; historical events are never deleted (D1). _(Group 3)_
+- [x] Timeline endpoints: list events for an application (chronological, ownership-scoped) and create event. _(Group 4)_
+- [x] Dashboard endpoint: totals and 7d/30d activity computed from `applications` rows — verified by hand against seeded data; no derived count columns exist (tech-stack §7). _(Group 4)_
+- [x] Profile read endpoint returns the `profileResponseSchema` shape; the storage key never appears in any response. _(Group 4)_
+- [x] Cross-user probes (curl, two test users): foreign ids are rejected/unreachable on every endpoint — not just filtered out. _(Groups 3–4)_
+- [x] Validation failures (missing fields, bad enum values, malformed ids, bad URLs/dates) produce handled error shapes, not 500s. _(Groups 3–4)_
+- [x] Migrations/env discipline held: no destructive operations against the default branch; every `neon deploy`'s root `.env.local` folded back into `backend/.env.local` (D3/D5). _(all 9.1 groups)_
 
 ## 2. Mock repositories swapped — no UI rewrites (Phase 9.2)
 

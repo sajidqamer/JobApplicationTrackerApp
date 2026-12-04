@@ -260,8 +260,8 @@ The AI coding agent must follow these rules throughout development:
 
 - Status: In Progress
 - Planning: Completed (2026-12-05, planning package in `specs/2026-12-05-stage-9-real-data-and-release/`; branch `feature/stage-9-real-data-and-release`)
-- Implementation: In Progress — plan Groups 1–4 (planning package, Phase 9.1a foundation, Phase 9.1b companies + applications endpoints, Phase 9.1c timeline + dashboard + profile endpoints) completed 2026-12-05
-- Verification: 9.1a, 9.1b, and 9.1c verified (curl endpoint matrix incl. cross-user probes + full local gate); remaining groups pending
+- Implementation: In Progress — plan Groups 1–5 (planning package, Phase 9.1a foundation, Phase 9.1b companies + applications endpoints, Phase 9.1c timeline + dashboard + profile endpoints, 9.1 closeout checkpoint) completed 2026-12-05
+- Verification: Phase 9.1 fully verified — validation.md §1 endpoint matrix checked off at the mid-stage review (2026-12-05); remaining groups pending
 - Completed date: —
 
 **Notes:**
@@ -282,9 +282,9 @@ Use this section to identify the exact phase currently being implemented.
 | Field             | Value                                                                              |
 | ----------------- | ---------------------------------------------------------------------------------- |
 | Current Stage     | Stage 9 — Real Data and Release (Part B)                                           |
-| Current Phase     | Phase 9.1 — Backend APIs (plan Group 5 next: 9.1 closeout checkpoint)              |
-| Phase Objective   | User-scoped Neon Function endpoints behind the Stage 8.2c contracts                |
-| Phase Status      | In Progress — 9.1c (timeline + dashboard + profile endpoints) completed 2026-12-05 |
+| Current Phase     | Phase 9.2 — Swap mock repositories (plan Group 6 next)                             |
+| Phase Objective   | Neon repository implementations behind the existing interfaces, no UI rewrites     |
+| Phase Status      | Pending — 9.1 closeout checkpoint passed 2026-12-05 (validation.md §1 fully green) |
 | Started Date      | 2026-12-05                                                                         |
 | Target Completion | —                                                                                  |
 | Completed Date    | —                                                                                  |
@@ -297,7 +297,7 @@ Stage 9 (`specs/2026-12-05-stage-9-real-data-and-release/plan.md`):
 - [x] Group 2 — Phase 9.1a: API foundation (`feat(9.1):`).
 - [x] Group 3 — Phase 9.1b: Companies + Applications endpoints (`feat(9.1):`).
 - [x] Group 4 — Phase 9.1c: Timeline, Dashboard, Profile endpoints (`feat(9.1):`).
-- [ ] Group 5 — Phase 9.1 closeout checkpoint (`docs(9.1):`).
+- [x] Group 5 — Phase 9.1 closeout checkpoint (`docs(9.1):`).
 - [ ] Group 6 — Phase 9.2: Swap mock repositories (`feat(9.2):`).
 - [ ] Group 7 — Phase 9.3: Avatar + company logo upload (`feat(9.3):`).
 - [ ] Group 8 — Phase 9.4: Quality gate (`feat(9.4):` + `docs(9.4):`).
@@ -310,6 +310,20 @@ Side task (user request, 2026-12-05, done during Group 2): app logo generated (`
 ## 6. Phase Implementation History
 
 Append a new entry whenever a phase is completed.
+
+#### 9.1 — Phase closeout checkpoint (plan Group 5)
+
+**What Was Done:**
+
+- Full local gate: `npx tsc --noEmit` clean · `npx expo lint` clean · `npx prettier --check src specs` clean.
+- Mid-stage review: the Phase 9.1 endpoint matrix in `validation.md` §1 checked off before any repository-swap work begins — all 11 boxes verified against the recorded evidence in the 9.1a/9.1b/9.1c entries below (plumbing + D4 scoping, base-URL convention in §7, contract-valid company/application CRUD incl. the typed delete refusal, atomic status update with exactly one event append, chronological ownership-scoped timeline, hand-checked dashboard math, key-free profile shape, cross-user probes, handled validation failures, migrations/env discipline with every `.env.local` folded back).
+- No §7 decision additions were owed: the base-URL convention and endpoint-group decisions were recorded during Groups 2–4 (rows dated 2026-12-05).
+- Backend-only group — app untouched, still boots.
+
+**Verification:**
+
+- TypeScript: Pass · Lint: Pass · Prettier: Pass
+- `validation.md` §1: fully green (2026-12-05) — Phase 9.1 gate cleared; plan Group 6 (Phase 9.2 mock-swap) authorized to start
 
 #### 9.1c — Timeline, dashboard, and profile-read endpoints (plan Group 4)
 
