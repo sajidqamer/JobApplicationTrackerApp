@@ -1,0 +1,66 @@
+# Stage 9 — Real Data and Release: Validation & Merge Gate
+
+> Stage: 9 (Part B) · Date: 2026-12-05 · Branch: `feature/stage-9-real-data-and-release`
+>
+> Roadmap acceptance: "All core screens use real Neon data while preserving the completed design, and the app is buildable for release."
+>
+> Every item must pass before the PR merges. Record evidence in `specs/progress.md` §6.
+
+## 1. Backend APIs scoped to the authenticated user (Phase 9.1)
+
+- [ ] Shared Function plumbing exists: server-side session verification, shared CORS/trusted-origin handling, shared Drizzle helper; every data endpoint derives `userId` from the verified session (D4). _(Group 2)_
+- [ ] App→API base-URL convention recorded in progress.md §7; `backend/.env.example` updated with no real values. _(Group 2)_
+- [ ] Companies endpoints (list, detail, create, update, delete) return contract-valid responses per `backend/lib/validation/company-schemas.ts`; delete refuses with the typed `has_applications` shape when applications exist. _(Group 3)_
+- [ ] Applications endpoints (list with query/status/sort, detail, create, update, delete) return contract-valid responses per `application-schemas.ts`. _(Group 3)_
+- [ ] Atomic status update proven: one transaction mutates the application row and appends exactly one timeline event; historical events are never deleted (D1). _(Group 3)_
+- [ ] Timeline endpoints: list events for an application (chronological, ownership-scoped) and create event. _(Group 4)_
+- [ ] Dashboard endpoint: totals and 7d/30d activity computed from `applications` rows — verified by hand against seeded data; no derived count columns exist (tech-stack §7). _(Group 4)_
+- [ ] Profile read endpoint returns the `profileResponseSchema` shape; the storage key never appears in any response. _(Group 4)_
+- [ ] Cross-user probes (curl, two test users): foreign ids are rejected/unreachable on every endpoint — not just filtered out. _(Groups 3–4)_
+- [ ] Validation failures (missing fields, bad enum values, malformed ids, bad URLs/dates) produce handled error shapes, not 500s. _(Groups 3–4)_
+- [ ] Migrations/env discipline held: no destructive operations against the default branch; every `neon deploy`'s root `.env.local` folded back into `backend/.env.local` (D3/D5). _(all 9.1 groups)_
+
+## 2. Mock repositories swapped — no UI rewrites (Phase 9.2)
+
+- [ ] `src/repositories/neon/` implements `ApplicationRepository`, `CompanyRepository`, `ProfileRepository` against the Stage 9.1 endpoints, satisfying the interfaces exactly (D2 — including the typed `DeleteCompanyResult`). _(Group 6)_
+- [ ] `src/lib/api/` fetch layer is session-aware with `AuthResult`-style typed errors and network-down detection reusing the `session.tsx` idiom; no connection strings client-side (D3). _(Group 6)_
+- [ ] The 7 feature hooks compile and run unchanged in behavior — `useFocusEffect` + useState pattern preserved; no TanStack Query introduced (D6/D7). _(Group 6)_
+- [ ] Screen walk on device (Expo Go, `development` branch data): create → list → search → filter → detail → update status → timeline → delete for applications. _(Group 6)_
+- [ ] Company walk: create, edit, search, detail with related applications, delete refusal when applications exist, delete when none. _(Group 6)_
+- [ ] Dashboard metrics (total/applied/interview/offer) and the 7d/30d activity chart reflect the real seeded records, and recent applications update after mutations. _(Group 6)_
+- [ ] Profile tab shows the real session's name/email from the profile endpoint. _(Group 6)_
+- [ ] Mock-import gate: only `src/repositories/mock/*` imports `src/lib/mock/data/*` — grep over `src/` clean. _(Group 6, rerun at closeout)_
+- [ ] DoD 7 diff gate: `master...HEAD` touches no screen under `src/app/` and nothing under `src/components/` beyond the Group 7 avatar integration (D6). _(Group 6, rerun at closeout)_
+
+## 3. Avatar upload — authorized and scoped (Phase 9.3)
+
+- [ ] Object Storage bucket provisioned for profile avatars, scoped to the `development` branch. _(Group 7)_
+- [ ] Upload is server-authorized: only the authenticated user can upload their own avatar; the storage key is derived from the session server-side (a client-supplied key for another user is rejected). _(Group 7)_
+- [ ] Upload validates content type and size; oversized/malformed files are rejected with a handled message. _(Group 7)_
+- [ ] Download is owner-scoped and served via URLs that do not expose credentials. _(Group 7)_
+- [ ] The binary lives only in Object Storage; `profiles.avatar_key` holds the key; no image data in Postgres. _(Group 7)_
+- [ ] Profile tab integration: pick image → upload → avatar renders from `avatarUrl`; delete-avatar removes the obsolete object from storage and clears `avatar_key`. _(Group 7)_
+- [ ] Second-user probe: another authenticated user cannot fetch a foreign avatar. _(Group 7)_
+
+## 4. Quality gate (Phase 9.4)
+
+- [ ] Cross-user security matrix: two real accounts verified against **all** endpoints (read, mutate, delete) — no cross-user access anywhere. _(Group 8)_
+- [ ] Network failure behavior: offline, slow, and interrupted connections produce handled states (typed errors, no crashes) on every data path — lists, detail, forms, status update, avatar upload. _(Group 8)_
+- [ ] Full regression walk of all user journeys on device (auth, dashboard, applications, companies, profile); web render + bundle checks as the §8 fallback. _(Group 8)_
+- [ ] Release-build deferral recorded: `specs/progress.md` §11 names iOS/Android release builds as the post-merge next step; no known build blockers remain in the codebase. _(Group 8)_
+
+## 5. Project-wide quality gate
+
+- [ ] `npx tsc --noEmit` — clean. _(closeout run)_
+- [ ] `npx expo lint` — clean. _(closeout run)_
+- [ ] `npx prettier --check src specs` — clean. _(closeout run)_
+- [ ] App boots and the route walk passes: `/`, `/sign-in`, `/sign-up`, `/home`, `/applications`, `/companies`, `/profile`. _(closeout run)_
+- [ ] DoD 6 (no unnecessary dependencies): `master...HEAD` package.json diff contains only what Groups 2–7 justified, each noted in progress.md §7. _(closeout run)_
+- [ ] DoD 7 (no unrelated screens modified): `master...HEAD` diff touches no screen under `src/app/` and nothing under `src/components/` except the sanctioned Phase 9.3 avatar integration. _(closeout run)_
+- [ ] No credentials in tracked files — credential grep over the diff clean (incl. the D3 `.env.local` fold-backs). _(closeout run)_
+
+## 6. Merge readiness
+
+- [ ] All boxes above checked with evidence recorded in `specs/progress.md`.
+- [ ] `specs/progress.md` updated: Stage 9 row + §5 tracker + §6 closeout entry + §7 decisions + §11 summary.
+- [ ] PR opened with a per-group roll-up; merge only after this file is fully green.
