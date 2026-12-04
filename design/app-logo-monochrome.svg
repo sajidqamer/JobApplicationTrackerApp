@@ -1,0 +1,11 @@
+<!--
+  Monochrome (white glyph on transparent) variant for the Android
+  adaptive-icon monochrome layer and themed icons.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <g fill="none" stroke="#FFFFFF" stroke-width="56" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 412 400 v -84 a 60 60 0 0 1 60 -60 h 80 a 60 60 0 0 1 60 60 v 84"/>
+    <rect x="262" y="400" width="500" height="360" rx="72" fill="#FFFFFF" stroke="none"/>
+    <path d="M 408 596 L 484 672 L 624 512"/>
+  </g>
+</svg>

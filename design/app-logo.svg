@@ -1,0 +1,20 @@
+<!--
+  Job App Tracker — app logo source (Stage 9, 2026-12-05).
+  A white briefcase with a purple checkmark on a rounded purple tile:
+  "an application, tracked and done". Colors come from src/theme/colors.ts
+  (primary.default #6C5CE7, background.default #EFEDFA). Rasterize with
+  scripts/generate-logo-assets.js (sharp).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- rounded purple tile -->
+  <rect x="0" y="0" width="1024" height="1024" rx="228" fill="#6C5CE7"/>
+  <!-- briefcase handle -->
+  <path d="M 412 340 v -44 a 56 56 0 0 1 56 -56 h 88 a 56 56 0 0 1 56 56 v 44"
+        fill="none" stroke="#FFFFFF" stroke-width="52" stroke-linecap="round"/>
+  <!-- briefcase body -->
+  <rect x="232" y="340" width="560" height="404" rx="72" fill="#FFFFFF"/>
+  <!-- checkmark -->
+  <path d="M 384 556 L 476 648 L 648 456"
+        fill="none" stroke="#6C5CE7" stroke-width="64"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
