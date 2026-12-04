@@ -260,8 +260,8 @@ The AI coding agent must follow these rules throughout development:
 
 - Status: In Progress
 - Planning: Completed (2026-12-05, planning package in `specs/2026-12-05-stage-9-real-data-and-release/`; branch `feature/stage-9-real-data-and-release`)
-- Implementation: In Progress — plan Groups 1–3 (planning package, Phase 9.1a foundation, Phase 9.1b companies + applications endpoints) completed 2026-12-05
-- Verification: 9.1a and 9.1b verified (curl endpoint matrix incl. cross-user probes + full local gate); remaining groups pending
+- Implementation: In Progress — plan Groups 1–4 (planning package, Phase 9.1a foundation, Phase 9.1b companies + applications endpoints, Phase 9.1c timeline + dashboard + profile endpoints) completed 2026-12-05
+- Verification: 9.1a, 9.1b, and 9.1c verified (curl endpoint matrix incl. cross-user probes + full local gate); remaining groups pending
 - Completed date: —
 
 **Notes:**
@@ -279,15 +279,15 @@ The AI coding agent must follow these rules throughout development:
 
 Use this section to identify the exact phase currently being implemented.
 
-| Field             | Value                                                                  |
-| ----------------- | ---------------------------------------------------------------------- |
-| Current Stage     | Stage 9 — Real Data and Release (Part B)                              |
-| Current Phase     | Phase 9.1 — Backend APIs (plan Group 4 next: timeline/dashboard/profile) |
-| Phase Objective   | User-scoped Neon Function endpoints behind the Stage 8.2c contracts   |
-| Phase Status      | In Progress — 9.1b (companies + applications endpoints) completed 2026-12-05 |
-| Started Date      | 2026-12-05                                                             |
-| Target Completion | —                                                                      |
-| Completed Date    | —                                                                      |
+| Field             | Value                                                                              |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| Current Stage     | Stage 9 — Real Data and Release (Part B)                                           |
+| Current Phase     | Phase 9.1 — Backend APIs (plan Group 5 next: 9.1 closeout checkpoint)              |
+| Phase Objective   | User-scoped Neon Function endpoints behind the Stage 8.2c contracts                |
+| Phase Status      | In Progress — 9.1c (timeline + dashboard + profile endpoints) completed 2026-12-05 |
+| Started Date      | 2026-12-05                                                                         |
+| Target Completion | —                                                                                  |
+| Completed Date    | —                                                                                  |
 
 ### Current Phase Tasks
 
@@ -296,7 +296,7 @@ Stage 9 (`specs/2026-12-05-stage-9-real-data-and-release/plan.md`):
 - [x] Group 1 — Branch and planning package (`docs(9.0):`).
 - [x] Group 2 — Phase 9.1a: API foundation (`feat(9.1):`).
 - [x] Group 3 — Phase 9.1b: Companies + Applications endpoints (`feat(9.1):`).
-- [ ] Group 4 — Phase 9.1c: Timeline, Dashboard, Profile endpoints (`feat(9.1):`).
+- [x] Group 4 — Phase 9.1c: Timeline, Dashboard, Profile endpoints (`feat(9.1):`).
 - [ ] Group 5 — Phase 9.1 closeout checkpoint (`docs(9.1):`).
 - [ ] Group 6 — Phase 9.2: Swap mock repositories (`feat(9.2):`).
 - [ ] Group 7 — Phase 9.3: Avatar + company logo upload (`feat(9.3):`).
@@ -310,6 +310,32 @@ Side task (user request, 2026-12-05, done during Group 2): app logo generated (`
 ## 6. Phase Implementation History
 
 Append a new entry whenever a phase is completed.
+
+#### 9.1c — Timeline, dashboard, and profile-read endpoints (plan Group 4)
+
+**What Was Done:**
+
+- Timeline endpoints (`backend/functions/api/routes/timeline.ts`): `GET /applications/:id/events` (chronological — `occurred_at` asc with `created_at` tie-break, the exact order the mock's `getEventsByApplication` returns) and `POST /applications/:id/events` (Stage 8.2c `createApplicationEventSchema`; the path id is authoritative and a mismatched body `applicationId` is a handled 400). Both resolve the parent application through the applications routes' shared `findOwnedApplication` ownership filter, so a foreign application id is a 404, not a leak.
+- Dashboard endpoint (`backend/functions/api/routes/dashboard.ts`): `GET /dashboard` returning totals (total/applied/interview/offer/rejected) and 7-day + 30-day activity windows, computed from the session user's `applications` rows. The math reuses the app's own pure domain functions (`computeDashboardMetrics`, `buildActivitySeries`) via relative-path imports (§7 options.ts precedent), so the server derives exactly what Stage 6 derived client-side; no derived/count columns exist (tech-stack §7). Buckets are built on the server clock ("today" = server now).
+- Profile read endpoint (`backend/functions/api/routes/profile.ts`): `GET /profile` returning the `profileResponseSchema` shape — `profiles` row inner-joined with the Better Auth `user` row for the email, scoped by the session `userId`. `avatar_key` never leaves the server; the `avatarUrl` mapping is emitted only once the Phase 9.3 credential-free download path exists (the optional field stays absent meanwhile, like the mock profile).
+- Seeded the `development` branch with fixture-equivalent data (the Stage 5 fixtures' content, real UUIDs): 8 companies, 14 applications across all four statuses / three work types / four employment types, and 22 timeline events — for the user's real account (`sajid@example.com`) **and** a fresh `qa-9c-main` QA account, so Group 6 device QA exercises realistic content either way. Second fresh account `qa-9c-other` exists for cross-user probing.
+- Deployed the `api` Function to `development`; root `.env.local` folded back into `backend/.env.local` (D3).
+
+**Files Created:**
+
+- `backend/functions/api/routes/timeline.ts`, `backend/functions/api/routes/dashboard.ts`, `backend/functions/api/routes/profile.ts`
+
+**Files Modified:**
+
+- `backend/functions/api/index.ts` (mounts the three route groups)
+- `backend/functions/api/routes/applications.ts` (exported `findOwnedApplication` for the timeline routes)
+
+**Verification:**
+
+- TypeScript: Pass (`npx tsc --noEmit` clean) · Lint: Pass (`npx expo lint` clean)
+- curl on the deployed `development` branch: unauth 401 on all three new groups; timeline list returns the seeded 4 events in chronological order, create → 201 and the list then returns 5; dashboard math hand-checked against the seeded rows (7 applied / 3 interview / 1 offer / 3 rejected = 14 total; 7d counts match the appliedAt dates 11-28/30, 12-01/02; 30d counts match); profile returns the session's own name/email with no storage key present
+- Cross-user probes (`qa-9c-other` vs `qa-9c-main`'s ids): foreign events list → 404, foreign event create → 404, profile/dashboard show only the other user's own data
+- Validation failures: malformed id → 400 `invalid_id`; missing `title` → 400 `validation_error` with field message; mismatched body `applicationId` → 400 `mismatched_application`; bad `occurredAt` → 400 — no 500s
 
 #### 9.1b — Companies + applications endpoints (plan Group 3)
 
@@ -2170,7 +2196,8 @@ Record decisions that affect architecture, dependencies, data flow, or future im
 | 2026-12-04 | CORS middleware on the auth Function + widened `trustedOrigins` (Stage 8, Phase 8.3 follow-up)                                                                                                 | Better Auth's router serves no CORS preflight/response headers, and on web the expoClient plugin is bypassed so the browser's own `Origin` (localhost dev server) hit the origin check untrusted — the first real sign-up attempt failed with 403 INVALID_ORIGIN; the middleware gates origins by the same rule set as `trustedOrigins` (kept in sync), and only trusted origins get CORS headers (native/no-origin requests unchanged)                                                                                      | Stage 8–9    |
 | 2026-12-05 | **One data API Function** (`api`, Hono router) behind a single `EXPO_PUBLIC_API_URL`; auth stays on the separate `auth` Function with its own `EXPO_PUBLIC_AUTH_API_URL` (Stage 9, Phase 9.1a) | One Function hosts companies/applications/timeline/dashboard/profile under one base URL: one deploy, one env value per environment, shared lib imports bundle naturally per function; per-endpoint Functions would multiply URLs and deploys for no isolation benefit. Hono added as the server-side router (bundled into the Function, never the app) — its `export default app` is exactly the fetch-handler shape the runtime expects                                                                                     | Stage 9+     |
 | 2026-12-05 | Shared Function plumbing extracted to `backend/lib/` (`lib/auth`, `lib/cors`, `lib/db`) — auth Function now imports it too (Stage 9, Phase 9.1a)                                               | Session verification (D4), CORS, and the pooled-Drizzle helper were proven patterns trapped inside one function's files; extracting them means every data endpoint verifies identity identically and the patterns cannot drift. Caveat learned from the first `api` deploy: any Function importing the Better Auth instance must declare **both** `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` — without the https baseURL Better Auth derives its cookie name without the `__Secure-` prefix and `getSession` sees no session | Stage 9+     |
-| 2026-12-05 | Every Better Auth sign-up creates a `profiles` row via `databaseHooks.user.create.after`; branch's existing users backfilled once (Stage 9, Phase 9.1b)                                        | `profiles.id` is the ownership anchor every domain table FK-references, but nothing created it — the first companies insert 500'd on the FK. Creating the profile in the auth hook makes it automatic and complete for all future users; a one-time SQL backfill covered the branch's existing accounts (found via function logs + MCP row counts, 2026-12-04/05)                                                                                   | Stage 9+     |
+| 2026-12-05 | Every Better Auth sign-up creates a `profiles` row via `databaseHooks.user.create.after`; branch's existing users backfilled once (Stage 9, Phase 9.1b)                                        | `profiles.id` is the ownership anchor every domain table FK-references, but nothing created it — the first companies insert 500'd on the FK. Creating the profile in the auth hook makes it automatic and complete for all future users; a one-time SQL backfill covered the branch's existing accounts (found via function logs + MCP row counts, 2026-12-04/05)                                                                                                                                                            | Stage 9+     |
+| 2026-12-05 | Dashboard endpoint reuses the app's pure domain functions (`computeDashboardMetrics`, `buildActivitySeries`) via relative imports (Stage 9, Phase 9.1c)                                        | The §7 options.ts precedent (backend may import app source through relative paths): one runtime source for the metric/activity math means the server-side derivation cannot drift from what the UI computed in Stage 6; buckets build on the server clock ("today" = server now) — the client keeps computing its own series from the applications list, so this endpoint is proof + hand-verification target, not a UI dependency                                                                                           | Stage 9+     |
 
 Add new decisions below. Do not silently overwrite an earlier decision. If a decision changes, record the new decision and explain why.
 
@@ -2282,14 +2309,14 @@ During Part B, preserve the UI and replace mock implementations through the repo
 
 Update this section after each stage review.
 
-| Item                 | Current Value                                                                                       |
-| -------------------- | --------------------------------------------------------------------------------------------------- |
-| Last Completed Stage | Stage 8 — Neon Foundation and Authentication (Part B opened)                                        |
-| Last Completed Phase | 9.1b — companies + applications endpoints incl. atomic `updateStatus` (plan Group 3)                 |
-| Current Stage        | Stage 9 — Real Data and Release (in progress)                                                       |
-| Current Phase        | Phase 9.1 — Backend APIs (Group 4 next: timeline, dashboard, profile endpoints)                     |
-| Next Action          | Phase 9.1c — timeline, dashboard, profile endpoints + dev-branch fixture seed                        |
-| Active Blockers      | None                                                                                                |
-| Last Updated         | 2026-12-05                                                                                          |
+| Item                 | Current Value                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| Last Completed Stage | Stage 8 — Neon Foundation and Authentication (Part B opened)                         |
+| Last Completed Phase | 9.1b — companies + applications endpoints incl. atomic `updateStatus` (plan Group 3) |
+| Current Stage        | Stage 9 — Real Data and Release (in progress)                                        |
+| Current Phase        | Phase 9.1 — Backend APIs (Group 4 next: timeline, dashboard, profile endpoints)      |
+| Next Action          | Phase 9.1c — timeline, dashboard, profile endpoints + dev-branch fixture seed        |
+| Active Blockers      | None                                                                                 |
+| Last Updated         | 2026-12-05                                                                           |
 
 **Next milestone:** Stage 9 is in progress on `feature/stage-9-real-data-and-release`. Phases 9.1a (shared Function plumbing + session roundtrip) and 9.1b (companies + applications endpoints — full CRUD, composed list query with company-name search, atomic `updateStatus` with timeline append, typed company-delete refusal; cross-user probes with two real users all 404 on foreign ids; no 500s on validation paths) are done and curl-verified on the deployed `development` branch, including the profile-row-on-sign-up fix (§7). The app also has a real logo now (user request): `design/app-logo.svg` rasterized into the launcher icons, splash, adaptive-icon layers, and the auth screens' hero. Next: timeline/dashboard/profile endpoints (9.1c) with dev-branch fixture seeding, then the 9.1 closeout checkpoint, the mock-repository swap (9.2), avatar/logo upload (9.3), and the 9.4 quality gate.

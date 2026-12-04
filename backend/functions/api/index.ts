@@ -4,6 +4,9 @@ import { getSession, unauthorizedResponse } from "../../lib/auth";
 import { corsPreflightResponse, withCors } from "../../lib/cors";
 import { applicationsRoutes } from "./routes/applications";
 import { companiesRoutes } from "./routes/companies";
+import { dashboardRoutes } from "./routes/dashboard";
+import { profileRoutes } from "./routes/profile";
+import { timelineRoutes } from "./routes/timeline";
 
 /**
  * Data API Function — Stage 9 Phase 9.1a.
@@ -54,7 +57,10 @@ app.get("/health", (c) => {
 /** Phase 9.1b endpoint groups — companies, applications (incl. atomic status). */
 app.route("/", companiesRoutes);
 app.route("/", applicationsRoutes);
-// Phase 9.1c (timeline, dashboard, profile) mounts here too.
+/** Phase 9.1c endpoint groups — timeline, dashboard, profile read. */
+app.route("/", timelineRoutes);
+app.route("/", dashboardRoutes);
+app.route("/", profileRoutes);
 
 app.notFound((c) => {
   return c.json({ error: { code: "not_found", message: "Unknown API route." } }, 404);

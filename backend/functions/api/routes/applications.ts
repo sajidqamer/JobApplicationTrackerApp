@@ -61,7 +61,7 @@ const statusEventTitle: Record<ApplicationStatus, string> = {
 export const applicationsRoutes = new Hono<ApiEnv>();
 
 /** Ownership-scoped fetch of one application row (404 when absent). */
-async function findOwnedApplication(id: string, userId: string) {
+export async function findOwnedApplication(id: string, userId: string) {
   const [row] = await db
     .select()
     .from(applicationsTable)
