@@ -2437,16 +2437,16 @@ During Part B, preserve the UI and replace mock implementations through the repo
 
 Update this section after each stage review.
 
-| Item                 | Current Value                                                                                |
-| -------------------- | -------------------------------------------------------------------------------------------- |
-| Last Completed Stage | Stage 9 — Real Data and Release (Part B complete)                                            |
-| Last Completed Phase | 9.x — Stage closeout (final gate, merge readiness, PR)                                       |
-| Current Stage        | Stage 9 — Completed (PR open, merge after validation.md green — it is)                       |
-| Current Phase        | Post-merge: iOS/Android release builds (D8 deferral)                                         |
-| Next Action          | Merge the Stage 9 PR; then iOS/Android release builds (EAS or local toolchain — decide then) |
-| Active Blockers      | None                                                                                         |
-| Last Updated         | 2026-12-06                                                                                   |
+| Item                 | Current Value                                                                      |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| Last Completed Stage | Stage 9 — Real Data and Release (Part B complete)                                  |
+| Last Completed Phase | 9.x — Stage closeout (final gate, merge readiness, PR)                             |
+| Current Stage        | Stage 9 — Completed (PR #11 merged into master, 2026-12-06)                        |
+| Current Phase        | Post-merge: iOS/Android release builds (D8 deferral)                               |
+| Next Action          | iOS/Android release builds (EAS or local toolchain — decide when that work starts) |
+| Active Blockers      | None                                                                               |
+| Last Updated         | 2026-12-06                                                                         |
 
-**Next milestone:** Stage 9 is complete on `feature/stage-9-real-data-and-release` (2026-12-06). All four phases delivered: 9.1 (user-scoped companies/applications/timeline/dashboard/profile endpoints on one Hono `api` Function — curl-verified matrix, cross-user probes, handled validation shapes), 9.2 (mock repositories swapped for `src/repositories/neon/` behind the existing interfaces — zero screen rewrites, DoD 7 clean), 9.3 (avatar + company logo upload on Neon Object Storage — server-derived keys, presigned owner-scoped downloads, cleanup on replace/delete; user-confirmed in Expo Go), 9.4 (cross-user security matrix 28/28, network-failure handling on every data path, full device regression walk user-confirmed, DoD 6/7 clean). The full validation.md gate is green, the closeout gate re-run is clean, and the PR is open with a per-group roll-up.
+**Next milestone:** Stage 9 is complete and **merged into master** (PR #11, 2026-12-06 — merge commit `601bbf5`; the branch was deleted after merge). All four phases delivered: 9.1 (user-scoped companies/applications/timeline/dashboard/profile endpoints on one Hono `api` Function — curl-verified matrix, cross-user probes, handled validation shapes), 9.2 (mock repositories swapped for `src/repositories/neon/` behind the existing interfaces — zero screen rewrites, DoD 7 clean), 9.3 (avatar + company logo upload on Neon Object Storage — server-derived keys, presigned owner-scoped downloads, cleanup on replace/delete; user-confirmed in Expo Go), 9.4 (cross-user security matrix 28/28, network-failure handling on every data path, full device regression walk user-confirmed, DoD 6/7 clean). The full validation.md gate is green, the closeout gate re-run is clean, and the PR is open with a per-group roll-up.
 
 **Post-merge next step (D8 deferral, recorded 2026-12-05):** iOS/Android **release builds** — the toolchain choice (EAS Build vs a local toolchain) is to be decided when that work starts. The codebase is left build-ready with no known blockers: typecheck/lint/prettier clean at the 9.4 gate, the Android entry bundle compiles (6.9 MB), and no pending schema/config work remains.
