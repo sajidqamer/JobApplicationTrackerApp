@@ -21,7 +21,14 @@ import { applicationEvents as eventsTable } from "../../../db/schema";
 import { db } from "../../../lib/db";
 import { createApplicationEventSchema } from "../../../lib/validation";
 import { findOwnedApplication } from "./applications";
-import { invalidRequest, notFound, parseIdParam, toApplicationEvent, validationError, type ApiEnv } from "../helpers";
+import {
+  invalidRequest,
+  notFound,
+  parseIdParam,
+  toApplicationEvent,
+  validationError,
+  type ApiEnv,
+} from "../helpers";
 
 export const timelineRoutes = new Hono<ApiEnv>();
 

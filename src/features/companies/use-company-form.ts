@@ -116,11 +116,15 @@ export function useCompanyForm(
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.8,
+      base64: true,
       exif: false,
     });
     if (pick.canceled || pick.assets.length === 0) return;
     const [asset] = pick.assets;
-    setPickedLogo({ uri: asset.uri, mimeType: asset.mimeType ?? null });
+    if (!asset.base64) return;
+    // The picker re-encodes edited picks as JPEG/PNG; default the mime type
+    // when the platform omits it (the server validates the final say).
+    setPickedLogo({ base64: asset.base64, mimeType: asset.mimeType ?? "image/jpeg" });
   }, []);
 
   const saveCompany = useCallback(
@@ -177,7 +181,11 @@ export function useCompanyForm(
     saving,
     saveError,
     saveCompany,
-    logoSource: pickedLogo?.uri ?? loadedLogoUrl,
+    // Preview: the picked image as a data URI (RN Image renders it), else
+    // the loaded company's presigned logo.
+    logoSource: pickedLogo
+      ? `data:${pickedLogo.mimeType};base64,${pickedLogo.base64}`
+      : loadedLogoUrl,
     pickLogo,
   };
 }

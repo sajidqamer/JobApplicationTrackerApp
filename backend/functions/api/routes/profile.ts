@@ -31,7 +31,7 @@ import {
   presignImageUrl,
   putImage,
 } from "../../../lib/storage";
-import { notFound, readUploadedImage, type ApiEnv } from "../helpers";
+import { notFound, readImageUpload, type ApiEnv } from "../helpers";
 import type { UserProfile } from "../../../../src/types/profile";
 
 export const profileRoutes = new Hono<ApiEnv>();
@@ -85,13 +85,13 @@ profileRoutes.get("/profile", async (c) => {
 });
 
 /**
- * POST /profile/avatar — multipart upload of the session user's own avatar
+ * POST /profile/avatar — base64 upload of the session user's own avatar
  * (D4: only the authenticated user can ever target their own storage
  * subtree; there is no client-supplied key to accept or reject).
  */
 profileRoutes.post("/profile/avatar", async (c) => {
   const userId = c.get("userId");
-  const upload = await readUploadedImage(c, "avatar");
+  const upload = await readImageUpload(c, "avatar");
   if (upload instanceof Response) {
     return upload;
   }

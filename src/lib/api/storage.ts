@@ -1,5 +1,3 @@
-import { Platform } from "react-native";
-
 import type { Company, UserProfile } from "@/types";
 import { apiRequest } from "@/lib/api/client";
 
@@ -13,50 +11,30 @@ import { apiRequest } from "@/lib/api/client";
  * the storage key from the verified session server-side (never from the
  * client) and return the updated profile/company with its presigned
  * `avatarUrl`/`logoUrl`. Reuses `apiRequest` for the session transport and
- * `ApiError` mapping; only the body is multipart.
+ * `ApiError` mapping.
+ *
+ * Transport is base64 JSON, not multipart FormData: React Native's
+ * multipart fetch proved unreliable in Expo Go (device QA, 2026-12-05 —
+ * every upload died as a fetch-level failure before reaching the server),
+ * while base64 rides the identical session/JSON path as every other
+ * endpoint on all platforms. The picker supplies the bytes itself
+ * (`base64: true`), so no platform-specific file reads are needed.
  */
 
 /** Picked image from `expo-image-picker` — the fields the upload needs. */
 export interface PickedImage {
-  /** Local file/blob/data URI as returned by the picker. */
-  uri: string;
-  /** Declared mime type (picker-provided, or derived from the extension). */
-  mimeType: string | null;
-}
-
-/**
- * Build the multipart form carrying the picked image. Native RN sends a
- * `{ uri, name, type }` part (the platform way to reference a local file);
- * web sends a real Blob fetched from the picker URI. The content type must
- * NOT be set on the request itself — the runtime appends the multipart
- * boundary.
- */
-async function buildImageForm(image: PickedImage, fileName: string): Promise<FormData> {
-  const form = new FormData();
-  if (Platform.OS === "web") {
-    const blob = await fetch(image.uri).then((response) => response.blob());
-    form.append("file", blob, fileName);
-  } else {
-    form.append("file", { uri: image.uri, name: fileName, type: image.mimeType } as any);
-  }
-  return form;
-}
-
-/** Extension from the picker's uri when available (e.g. "jpg" → ".jpg"). */
-function extensionOf(uri: string): string {
-  const match = /\.([a-zA-Z0-9]+)(?:[?#].*)?$/.exec(uri);
-  return match ? `.${match[1]}` : "";
-}
-
-function fileNameFor(image: PickedImage, base: string): string {
-  return `${base}${extensionOf(image.uri)}`;
+  /** Base64 image bytes (picker `base64: true`; data-URL prefix tolerated server-side). */
+  base64: string;
+  /** Declared mime type; validated against the server's allowlist. */
+  mimeType: string;
 }
 
 /** Upload the picked avatar for the session user; resolves the updated profile. */
 export async function uploadAvatar(image: PickedImage): Promise<UserProfile> {
   return apiRequest<UserProfile>("/profile/avatar", {
     method: "POST",
-    body: await buildImageForm(image, fileNameFor(image, "avatar")),
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ base64: image.base64, mimeType: image.mimeType }),
   });
 }
 
@@ -69,6 +47,7 @@ export async function deleteAvatar(): Promise<UserProfile> {
 export async function uploadCompanyLogo(companyId: string, image: PickedImage): Promise<Company> {
   return apiRequest<Company>(`/companies/${companyId}/logo`, {
     method: "POST",
-    body: await buildImageForm(image, fileNameFor(image, "logo")),
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ base64: image.base64, mimeType: image.mimeType }),
   });
 }

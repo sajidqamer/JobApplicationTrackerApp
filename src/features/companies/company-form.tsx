@@ -9,7 +9,8 @@
  * Logo slot (Phase 9.3, plan Group 7): a preview plus a "Choose Logo"
  * button wired to the caller's `onPickLogo` — the picked image uploads on
  * save through the dedicated logo endpoint (the hook handles that; the
- * logo is not a form field).
+ * logo is not a form field). The slot stacks vertically so the button sits
+ * flush-left with the other form elements (user request, 2026-12-05).
  */
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -29,7 +30,7 @@ export interface CompanyFormProps {
   logoSource?: string;
   /** Called when the user taps "Choose Logo". */
   onPickLogo?: () => void;
-  /** Company name for the letter-mark fallback (edit mode). */
+  /** Letter-mark fallback (edit mode's loaded company name). */
   logoFallbackLetter?: string;
 }
 
@@ -54,7 +55,7 @@ export function CompanyForm({
   return (
     <View style={styles.stack}>
       {onPickLogo ? (
-        <View style={styles.logoRow}>
+        <View style={styles.logoStack}>
           <Logo source={logoSource} letter={logoFallbackLetter} size={64} />
           <Button variant="outline" label="Choose Logo" onPress={onPickLogo} />
         </View>
@@ -134,9 +135,7 @@ const styles = StyleSheet.create({
   stack: {
     gap: space.lg,
   },
-  logoRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.md,
+  logoStack: {
+    gap: space.sm,
   },
 });

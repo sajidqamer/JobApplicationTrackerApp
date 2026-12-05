@@ -14,7 +14,7 @@
  * shape, never a 500.
  *
  * Logo uploads (Phase 9.3, Group 7): POST /companies/:id/logo accepts the
- * multipart image for an ownership-verified company — the storage key is
+ * base64 image for an ownership-verified company — the storage key is
  * derived server-side from the session user id and the verified company id
  * (never client-supplied), and the replaced object is deleted. Company
  * deletion also removes its logo object (cleanup requirement). Logos are
@@ -35,7 +35,7 @@ import {
 import {
   notFound,
   parseIdParam,
-  readUploadedImage,
+  readImageUpload,
   toCompany,
   validationError,
   type ApiEnv,
@@ -114,7 +114,7 @@ companiesRoutes.patch("/companies/:id", async (c) => {
 });
 
 /**
- * POST /companies/:id/logo — multipart logo upload for one ownership-verified
+ * POST /companies/:id/logo — base64 logo upload for one ownership-verified
  * company (Phase 9.3). The key is derived server-side under the owner's
  * subtree (`logos/<userId>/<companyId>/…`); a foreign id is 404 before any
  * storage call, so another user's logo subtree is unreachable. The replaced
@@ -132,7 +132,7 @@ companiesRoutes.post("/companies/:id/logo", async (c) => {
   if (!row) {
     return notFound(c, "Company not found.");
   }
-  const upload = await readUploadedImage(c, "logo");
+  const upload = await readImageUpload(c, "logo");
   if (upload instanceof Response) {
     return upload;
   }

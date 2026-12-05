@@ -17,6 +17,7 @@ import { Building2 } from "lucide-react-native";
 
 import { EmptyState } from "@/components/ui";
 import { Screen, ScreenHeader } from "@/components/layout";
+import { initialsOf } from "@/domain/application";
 import { CompanyForm } from "@/features/companies/company-form";
 import type { CompanyFormValues } from "@/features/companies/schemas";
 import { useCompanyForm } from "@/features/companies/use-company-form";
@@ -74,6 +75,7 @@ export default function EditCompanyScreen() {
           onSubmit={onSubmit}
           submitLabel="Save Changes"
           logoSource={logoSource}
+          logoFallbackLetter={initialsOf(initialValues.name)}
           onPickLogo={() => {
             void pickLogo();
           }}

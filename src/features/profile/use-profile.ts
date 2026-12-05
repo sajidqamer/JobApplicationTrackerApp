@@ -38,10 +38,10 @@ export interface UseProfile {
   avatarBusy: boolean;
   /** User-presentable failure from the last avatar action (DoD 5). */
   avatarError: string | null;
-  /** Pick an image and upload it as the session user's avatar. */
-  changeAvatar: () => Promise<void>;
-  /** Remove the avatar (server deletes the object and clears the key). */
-  removeAvatar: () => Promise<void>;
+  /** Pick an image and upload it as the session user's avatar; true on success. */
+  changeAvatar: () => Promise<boolean>;
+  /** Remove the avatar (server deletes the object and clears the key); true on success. */
+  removeAvatar: () => Promise<boolean>;
 }
 
 export function useProfile(
@@ -89,27 +89,39 @@ export function useProfile(
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
         setAvatarError("Photo access was denied. Enable it in Settings to set an avatar.");
-        return;
+        return false;
       }
       const pick = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"],
         allowsEditing: true,
         aspect: [1, 1],
         quality: 0.8,
+        base64: true,
         exif: false,
       });
       if (pick.canceled || pick.assets.length === 0) {
-        return; // User backed out — no error.
+        return false; // User backed out — no error.
       }
       const [asset] = pick.assets;
       if (asset.fileSize != null && asset.fileSize > MAX_IMAGE_BYTES) {
         setAvatarError("Image is too large. Choose one under 5 MB.");
-        return;
+        return false;
       }
-      const image: PickedImage = { uri: asset.uri, mimeType: asset.mimeType ?? null };
+      if (!asset.base64) {
+        setAvatarError("Couldn't read the selected image. Try another one.");
+        return false;
+      }
+      // The picker re-encodes edited picks as JPEG/PNG; default the mime
+      // type when the platform omits it (the server validates the final say).
+      const image: PickedImage = {
+        base64: asset.base64,
+        mimeType: asset.mimeType ?? "image/jpeg",
+      };
       setProfile(await uploadAvatar(image));
+      return true;
     } catch (cause) {
       setAvatarError(cause instanceof Error ? cause.message : "Couldn't update the avatar.");
+      return false;
     } finally {
       setAvatarBusy(false);
     }
@@ -120,8 +132,10 @@ export function useProfile(
     setAvatarError(null);
     try {
       setProfile(await deleteAvatar());
+      return true;
     } catch (cause) {
       setAvatarError(cause instanceof Error ? cause.message : "Couldn't remove the avatar.");
+      return false;
     } finally {
       setAvatarBusy(false);
     }

@@ -18,6 +18,7 @@ import type { z } from "zod";
 
 import type { Application, ApplicationEvent, Company } from "../../../src/types";
 import { MAX_IMAGE_BYTES, isAllowedImageType, presignImageUrl } from "../../lib/storage";
+import { imageUploadSchema } from "../../lib/validation";
 import { uuidIdSchema } from "../../lib/validation/common";
 import type { applicationEvents, applications, companies } from "../../db/schema";
 
@@ -109,40 +110,39 @@ export async function toCompany(row: CompanyRow): Promise<Company> {
 }
 
 /**
- * Extract + validate one multipart image upload (Phase 9.3). Every upload
+ * Extract + validate one base64 image upload (Phase 9.3). Every upload
  * route uses this so type/size enforcement is identical for avatars and
  * logos; failures return the handled 400 shapes (validation.md §3 —
- * oversized/malformed files never surface as 500s).
+ * oversized/malformed files never surface as 500s). The transport is
+ * base64 JSON, not multipart: RN multipart fetch proved unreliable in
+ * Expo Go (device QA), and base64 rides the same session/JSON path as
+ * every other endpoint.
  */
-export async function readUploadedImage(
+export async function readImageUpload(
   c: Context,
   kindLabel: string,
 ): Promise<{ bytes: Uint8Array; contentType: string } | Response> {
-  let form: FormData;
-  try {
-    form = await c.req.formData();
-  } catch {
-    return invalidRequest(c, "invalid_upload", `The ${kindLabel} upload could not be read.`);
+  const body = await c.req.json().catch(() => null);
+  const parsed = imageUploadSchema.safeParse(body);
+  if (!parsed.success) {
+    return invalidRequest(c, "invalid_upload", `The ${kindLabel} upload payload is invalid.`);
   }
-  const file = form.get("file");
-  if (!(file instanceof File)) {
-    return invalidRequest(c, "invalid_upload", `Attach the ${kindLabel} as a "file" field.`);
+  if (!isAllowedImageType(parsed.data.mimeType)) {
+    return invalidRequest(c, "invalid_file", "Unsupported image type. Use JPEG, PNG, or WebP.");
   }
-  if (!isAllowedImageType(file.type)) {
-    return invalidRequest(
-      c,
-      "invalid_file",
-      "Unsupported image type. Use JPEG, PNG, or WebP.",
-    );
+  // Tolerate a data-URL prefix ("data:image/jpeg;base64,") from any client.
+  const raw = parsed.data.base64.replace(/^data:[^;]+;base64,/, "");
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(raw)) {
+    return invalidRequest(c, "invalid_upload", "The image data could not be decoded.");
   }
-  if (file.size > MAX_IMAGE_BYTES) {
-    return invalidRequest(
-      c,
-      "file_too_large",
-      "Image is too large. Choose one under 5 MB.",
-    );
+  const bytes = new Uint8Array(Buffer.from(raw, "base64"));
+  if (bytes.length === 0) {
+    return invalidRequest(c, "invalid_upload", "The image data could not be decoded.");
   }
-  return { bytes: new Uint8Array(await file.arrayBuffer()), contentType: file.type };
+  if (bytes.length > MAX_IMAGE_BYTES) {
+    return invalidRequest(c, "file_too_large", "Image is too large. Choose one under 5 MB.");
+  }
+  return { bytes, contentType: parsed.data.mimeType };
 }
 
 type ApplicationRow = typeof applications.$inferSelect;

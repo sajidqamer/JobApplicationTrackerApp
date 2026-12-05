@@ -75,11 +75,7 @@ export function logoKeyPrefix(userId: string, companyId: string): string {
 }
 
 /** PUT the bytes; body arrives fully buffered (uploads are ≤ 5 MB). */
-export async function putImage(
-  key: string,
-  body: Uint8Array,
-  contentType: string,
-): Promise<void> {
+export async function putImage(key: string, body: Uint8Array, contentType: string): Promise<void> {
   await s3.send(
     new PutObjectCommand({ Bucket: BUCKET, Key: key, Body: body, ContentType: contentType }),
   );
