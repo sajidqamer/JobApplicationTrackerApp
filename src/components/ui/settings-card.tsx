@@ -21,6 +21,11 @@ export type SettingsCardProps = {
   divider?: boolean;
   /** Trailing chevron; defaults to true unless a value is provided. */
   showChevron?: boolean;
+  /**
+   * Destructive row (e.g. "Sign Out"): icon and label render in the
+   * destructive color instead of the purple accent.
+   */
+  danger?: boolean;
 };
 
 export function SettingsCard({
@@ -30,6 +35,7 @@ export function SettingsCard({
   onPress,
   divider = false,
   showChevron,
+  danger = false,
 }: SettingsCardProps) {
   const chevron = showChevron ?? !value;
 
@@ -42,8 +48,12 @@ export function SettingsCard({
         disabled={!onPress}
         style={({ pressed }) => [styles.row, onPress && pressed && styles.pressed]}
       >
-        <Icon icon={icon} size="md" color={colors.primary.default} />
-        <Text style={styles.label}>{label}</Text>
+        <Icon
+          icon={icon}
+          size="md"
+          color={danger ? colors.destructive.text : colors.primary.default}
+        />
+        <Text style={[styles.label, danger && { color: colors.destructive.text }]}>{label}</Text>
         {value ? <Text style={styles.value}>{value}</Text> : null}
         {chevron ? <Icon icon={ChevronRight} size="sm" color={colors.text.tertiary} /> : null}
       </Pressable>

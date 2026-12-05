@@ -48,6 +48,7 @@ import {
 } from "@/domain/application";
 import { Timeline } from "@/features/applications/timeline";
 import { useApplicationDetail } from "@/features/applications/use-application-detail";
+import { useProfile } from "@/features/profile";
 import { colors, space, typography } from "@/theme";
 import type { ApplicationStatus } from "@/types";
 
@@ -73,6 +74,7 @@ export default function ApplicationDetailScreen() {
     deleting,
     deleteApplication,
   } = useApplicationDetail(id);
+  const { profile } = useProfile();
 
   const [statusSheetOpen, setStatusSheetOpen] = useState(false);
   // Set when a status update fails — the sheet stays open so the user can
@@ -231,7 +233,11 @@ export default function ApplicationDetailScreen() {
               label="Employment Type"
               value={EMPLOYMENT_TYPE_LABELS[application.employmentType]}
             />
-            <MetaRow icon={Calendar} label="Applied" value={formatDate(application.appliedAt)} />
+            <MetaRow
+              icon={Calendar}
+              label="Applied"
+              value={formatDate(application.appliedAt, profile?.dateFormat)}
+            />
           </View>
         </Card>
 
@@ -262,7 +268,7 @@ export default function ApplicationDetailScreen() {
         {/* Timeline */}
         <View style={styles.gap}>
           <SectionHeading title="Application Timeline" />
-          <Timeline events={events} />
+          <Timeline events={events} dateFormat={profile?.dateFormat} />
         </View>
       </View>
 

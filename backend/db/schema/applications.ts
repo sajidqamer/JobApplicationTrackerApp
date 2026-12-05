@@ -16,7 +16,6 @@ import {
   foreignKey,
   index,
   integer,
-  pgEnum,
   pgTable,
   text,
   timestamp,
@@ -25,26 +24,13 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { companies } from "./companies";
+import { applicationStatus, employmentType, workType } from "./enums";
 import { profiles } from "./profiles";
 
-/** Application statuses — same values as ApplicationStatus (src/types). */
-export const applicationStatus = pgEnum("application_status", [
-  "applied",
-  "interview",
-  "offer",
-  "rejected",
-]);
-
-/** Work arrangements — same values as WorkType (src/types). */
-export const workType = pgEnum("work_type", ["remote", "hybrid", "onsite"]);
-
-/** Employment types — same values as EmploymentType (src/types). */
-export const employmentType = pgEnum("employment_type", [
-  "full_time",
-  "part_time",
-  "contract",
-  "internship",
-]);
+// The domain enums live in `./enums` (extracted so profiles can reference
+// application_status without a circular import); re-exported here so every
+// existing import keeps working unchanged.
+export { applicationStatus, workType, employmentType } from "./enums";
 
 export const applications = pgTable(
   "applications",

@@ -22,6 +22,7 @@ import {
   initialsOf,
 } from "@/domain/application";
 import { useApplicationsList } from "@/features/applications";
+import { useProfile } from "@/features/profile";
 import { colors, space, typography } from "@/theme";
 import type { Application, ApplicationSortOrder, ApplicationStatusFilter } from "@/types";
 
@@ -30,11 +31,13 @@ function ApplicationRow({
   application,
   companyName,
   companyLogoUrl,
+  dateFormat,
   onPress,
 }: {
   application: Application;
   companyName: string;
   companyLogoUrl?: string;
+  dateFormat?: string;
   onPress: () => void;
 }) {
   return (
@@ -50,7 +53,7 @@ function ApplicationRow({
       company={companyName}
       workType={WORK_TYPE_LABELS[application.workType]}
       employmentType={EMPLOYMENT_TYPE_LABELS[application.employmentType]}
-      appliedAt={formatDate(application.appliedAt)}
+      appliedAt={formatDate(application.appliedAt, dateFormat)}
       salary={formatSalary(
         application.salaryMin,
         application.salaryMax,
@@ -65,6 +68,8 @@ function ApplicationRow({
 /** Applications list — Stage 7, roadmap Phase 7.1 (plan Group 2). */
 export default function ApplicationsScreen() {
   const router = useRouter();
+  const { profile } = useProfile();
+  const dateFormat = profile?.dateFormat;
   const {
     applications,
     totalCount,
@@ -164,6 +169,7 @@ export default function ApplicationsScreen() {
                 // mock data imports — D1).
                 companyName={companiesById[application.companyId]?.name ?? "Unknown company"}
                 companyLogoUrl={companiesById[application.companyId]?.logoUrl}
+                dateFormat={dateFormat}
                 onPress={() => navigateToDetail(application)}
               />
             ))}

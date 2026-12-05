@@ -15,8 +15,13 @@
 
 import { jsonb, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
+import { applicationStatus } from "./enums";
+
 /** Theme values mirroring the domain model (src/types/profile.ts). */
 export const themePreference = pgEnum("theme_preference", ["light", "dark", "system"]);
+
+/** Sort-order values mirroring the domain model (src/types/application.ts). */
+export const sortPreference = pgEnum("sort_preference", ["most_recent", "oldest"]);
 
 export const profiles = pgTable("profiles", {
   /** Better Auth user id — the access-token `sub` (text, see file header). */
@@ -27,6 +32,15 @@ export const profiles = pgTable("profiles", {
   theme: themePreference("theme").notNull().default("light"),
   /** date-fns display format; matches the mock fixture's convention. */
   dateFormat: text("date_format").notNull().default("DD MMM YYYY"),
+  /**
+   * Working preferences (Stage 9 UI pass, user request, 2026-12-05):
+   * the status preselected in the Add Application form and the default
+   * sort of the Applications list — both editable on the Profile tab and
+   * consumed where they take effect. Enum columns so a bad value cannot
+   * be stored (the same constraint posture as every domain column).
+   */
+  defaultStatus: applicationStatus("default_status").notNull().default("applied"),
+  defaultSort: sortPreference("default_sort").notNull().default("most_recent"),
   /** Preferences bag — settings scope was cut, so extensible JSON. */
   notificationPreferences: jsonb("notification_preferences").notNull().default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

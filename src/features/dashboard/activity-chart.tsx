@@ -2,8 +2,10 @@
  * Activity chart — Stage 6, roadmap Phase 6.2 (plan Group 4).
  *
  * Feature-local (not `src/components/ui/`): the chart, its period toggle,
- * and its zero state only serve the dashboard, so it does not qualify as a
- * shared Stage 2 inventory component. Bars are applications-per-day from
+ * and its zero state serve the dashboard — and, since the Stage 9 UI pass
+ * (user request, 2026-12-05), the Profile tab renders the same section with
+ * the same component, so its design stays identical across both screens.
+ * Bars are applications-per-day from
  * `useActivitySeries` (which wraps the Group 1 `buildActivitySeries`); the
  * Week/Month toggle is light pill chips (user request, 2026-12-05: chips
  * stay light; bars use the lighter-purple linear gradient).

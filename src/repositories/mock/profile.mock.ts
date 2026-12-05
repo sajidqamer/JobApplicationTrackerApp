@@ -5,12 +5,18 @@
 
 import type { ProfileRepository } from "@/repositories/interfaces";
 import { mockProfile } from "@/lib/mock/data/profile";
-import type { UserProfile } from "@/types";
+import type { UpdateProfileInput, UserProfile } from "@/types";
 
 let profile: UserProfile = structuredClone(mockProfile);
 
 export const mockProfileRepository: ProfileRepository = {
   async getProfile() {
+    return structuredClone(profile);
+  },
+
+  /** Mock update: merges the patch over the in-memory profile. */
+  async update(input: UpdateProfileInput) {
+    profile = { ...profile, ...input };
     return structuredClone(profile);
   },
 };

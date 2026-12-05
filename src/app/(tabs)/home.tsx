@@ -23,6 +23,7 @@ import {
 } from "@/domain/application";
 import { firstNameOf, getGreeting } from "@/domain/dashboard";
 import { useSession } from "@/features/auth";
+import { useProfile } from "@/features/profile";
 import { ActivityChart, useDashboardData } from "@/features/dashboard";
 import { colors, space, typography } from "@/theme";
 import type { Application } from "@/types";
@@ -35,11 +36,13 @@ function RecentApplicationRow({
   application,
   companyName,
   companyLogoUrl,
+  dateFormat,
   onPress,
 }: {
   application: Application;
   companyName: string;
   companyLogoUrl?: string;
+  dateFormat?: string;
   onPress: () => void;
 }) {
   return (
@@ -55,7 +58,7 @@ function RecentApplicationRow({
       company={companyName}
       workType={WORK_TYPE_LABELS[application.workType]}
       employmentType={EMPLOYMENT_TYPE_LABELS[application.employmentType]}
-      appliedAt={formatDate(application.appliedAt)}
+      appliedAt={formatDate(application.appliedAt, dateFormat)}
       salary={formatSalary(
         application.salaryMin,
         application.salaryMax,
@@ -71,6 +74,11 @@ function RecentApplicationRow({
 export default function HomeScreen() {
   const router = useRouter();
   const { session } = useSession();
+  // The date format comes from the profile context (the Profile tab's
+  // working Date Format setting); the dashboard's own profile read still
+  // serves the avatar.
+  const { profile: profileForDates } = useProfile();
+  const dateFormat = profileForDates?.dateFormat;
   const {
     applications,
     metrics,
@@ -86,7 +94,9 @@ export default function HomeScreen() {
   // real session (Phase 8.3), with the profile fixture as backup while
   // screens still read mock repositories (D1).
   const greeting = getGreeting(NOW);
-  const sessionName = session?.name ?? profile?.fullName ?? "";
+  // The profile's display name is the source of truth (the Profile tab can
+  // edit it); the session name is the fallback while the read resolves.
+  const sessionName = profile?.fullName ?? session?.name ?? "";
   const avatarInitials =
     firstNameOf(profile?.fullName ?? sessionName).slice(0, 1) ||
     firstNameOf(sessionName).slice(0, 1);
@@ -202,6 +212,7 @@ export default function HomeScreen() {
                       application={application}
                       companyName={companiesById[application.companyId]?.name ?? "Unknown company"}
                       companyLogoUrl={companiesById[application.companyId]?.logoUrl}
+                      dateFormat={dateFormat}
                       onPress={() => navigateToDetail(application)}
                     />
                   ))}

@@ -6,6 +6,7 @@ import { Screen, ScreenTitleHeader } from "@/components/layout";
 import { CompanyCard, EmptyState, ErrorState, Logo, SearchInput, Skeleton } from "@/components/ui";
 import { formatDate, initialsOf } from "@/domain/application";
 import { useCompaniesList } from "@/features/companies";
+import { useProfile } from "@/features/profile";
 import { colors, space, typography } from "@/theme";
 import type { CompanySummary } from "@/domain/company";
 
@@ -15,8 +16,10 @@ function countLabel(count: number): string {
 }
 
 /** "Last: Sep 15" or "No applications" when the company has none. */
-function lastApplicationLabel(lastApplicationAt: string | null): string {
-  return lastApplicationAt === null ? "No applications" : `Last: ${formatDate(lastApplicationAt)}`;
+function lastApplicationLabel(lastApplicationAt: string | null, dateFormat?: string): string {
+  return lastApplicationAt === null
+    ? "No applications"
+    : `Last: ${formatDate(lastApplicationAt, dateFormat)}`;
 }
 
 /**
@@ -24,7 +27,15 @@ function lastApplicationLabel(lastApplicationAt: string | null): string {
  * company with a logo renders it (presigned `logoUrl` from the server);
  * the initials letter-mark remains the fallback.
  */
-function CompanyCell({ summary, onPress }: { summary: CompanySummary; onPress: () => void }) {
+function CompanyCell({
+  summary,
+  dateFormat,
+  onPress,
+}: {
+  summary: CompanySummary;
+  dateFormat?: string;
+  onPress: () => void;
+}) {
   return (
     <View style={styles.cell}>
       <CompanyCard
@@ -37,7 +48,7 @@ function CompanyCell({ summary, onPress }: { summary: CompanySummary; onPress: (
         }
         name={summary.company.name}
         applicationCount={countLabel(summary.applicationCount)}
-        lastApplicationDate={lastApplicationLabel(summary.lastApplicationAt)}
+        lastApplicationDate={lastApplicationLabel(summary.lastApplicationAt, dateFormat)}
         onPress={onPress}
       />
     </View>
@@ -47,6 +58,8 @@ function CompanyCell({ summary, onPress }: { summary: CompanySummary; onPress: (
 /** Companies list — Stage 7, roadmap Phase 7.5 (plan Group 5). */
 export default function CompaniesScreen() {
   const router = useRouter();
+  const { profile } = useProfile();
+  const dateFormat = profile?.dateFormat;
   const { summaries, search, setSearch, loading, error, refresh, emptyVariant } =
     useCompaniesList();
 
@@ -110,6 +123,7 @@ export default function CompaniesScreen() {
               <CompanyCell
                 key={summary.company.id}
                 summary={summary}
+                dateFormat={dateFormat}
                 onPress={() => router.push(`/companies/${summary.company.id}`)}
               />
             ))}

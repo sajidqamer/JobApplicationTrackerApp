@@ -13,4 +13,6 @@ export const mockProfile: UserProfile = {
   email: "sajid.qamer@example.com",
   theme: "light",
   dateFormat: "DD MMM YYYY",
+  defaultStatus: "applied",
+  defaultSort: "most_recent",
 };

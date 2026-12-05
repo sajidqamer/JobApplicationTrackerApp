@@ -11,11 +11,19 @@
  * it while animating). So the Modal itself is non-animated and the slide
  * + scrim fade run on RN's built-in `Animated`; the sheet closes instantly
  * (dismiss animations on a transparent Android Modal hit the same flash).
+ *
+ * Keyboard note (Stage 9 UI pass, user report 2026-12-05): the Modal is
+ * its own window, so Expo's app-level `softwareKeyboardLayoutMode: resize`
+ * does not shrink it — focused inputs inside a sheet sat behind the
+ * keypad. A `KeyboardAvoidingView` (behavior padding) between the
+ * bottom-anchor and the panel lifts every sheet's content above the
+ * keyboard, on both platforms.
  */
 import { useEffect, useMemo, type ReactNode } from "react";
 import {
   Animated,
   Easing,
+  KeyboardAvoidingView,
   Modal as RNModal,
   Pressable,
   StyleSheet,
@@ -84,17 +92,21 @@ export function BottomSheet({ visible, onClose, children, style }: BottomSheetPr
         accessibilityLiveRegion="polite"
         style={[styles.sheetWrap, { transform: [{ translateY: sheetTranslateY }] }]}
       >
-        <Pressable
-          accessibilityRole="none"
-          onPress={() => undefined}
-          onLayout={(event) => {
-            slideOffset.height = event.nativeEvent.layout.height;
-          }}
-          style={[styles.sheet, style]}
-        >
-          <View style={styles.handle} />
-          {children}
-        </Pressable>
+        {/* Keyboard avoidance: the panel rides above the keypad so focused
+          inputs stay visible (the Modal window does not resize). */}
+        <KeyboardAvoidingView behavior="padding" style={styles.avoid}>
+          <Pressable
+            accessibilityRole="none"
+            onPress={() => undefined}
+            onLayout={(event) => {
+              slideOffset.height = event.nativeEvent.layout.height;
+            }}
+            style={[styles.sheet, style]}
+          >
+            <View style={styles.handle} />
+            {children}
+          </Pressable>
+        </KeyboardAvoidingView>
       </Animated.View>
     </RNModal>
   );
@@ -126,6 +138,10 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+    justifyContent: "flex-end",
+  },
+  avoid: {
+    flex: 1,
     justifyContent: "flex-end",
   },
   sheet: {

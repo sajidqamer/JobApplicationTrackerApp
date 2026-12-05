@@ -32,6 +32,7 @@ import {
 import { useAddApplication } from "@/features/applications/use-add-application";
 import { DatePickerSheet } from "@/features/applications/date-picker-sheet";
 import { CompanySelectSheet } from "@/features/applications/company-select-sheet";
+import { useProfile } from "@/features/profile";
 import { colors, space, typography } from "@/theme";
 import type { ApplicationStatus, Company } from "@/types";
 
@@ -55,6 +56,7 @@ const todayIso = () => new Date().toISOString();
 
 export default function AddApplicationScreen() {
   const router = useRouter();
+  const { profile } = useProfile();
   const { companies, companiesLoading, creating, createError, createApplication, quickAddCompany } =
     useAddApplication();
 
@@ -77,7 +79,9 @@ export default function AddApplicationScreen() {
       employmentType: "full_time",
       jobUrl: "",
       appliedAt: todayIso(),
-      status: "applied",
+      // The Profile tab's Default Status preference preselects this
+      // (Stage 9 UI pass); "applied" while the profile read is in flight.
+      status: profile?.defaultStatus ?? "applied",
       salaryMin: "",
       salaryMax: "",
       salaryCurrency: "",
@@ -270,7 +274,7 @@ export default function AddApplicationScreen() {
         <View style={styles.gap}>
           <DateInput
             label="Application Date"
-            value={appliedAt ? formatDate(appliedAt) : undefined}
+            value={appliedAt ? formatDate(appliedAt, profile?.dateFormat) : undefined}
             onPress={() => {
               setDateSheetOpen(true);
             }}

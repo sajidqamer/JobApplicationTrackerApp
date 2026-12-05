@@ -45,6 +45,7 @@ import {
   initialsOf,
 } from "@/domain/application";
 import { useCompanyDetail } from "@/features/companies/use-company-detail";
+import { useProfile } from "@/features/profile";
 import { colors, space, typography } from "@/theme";
 
 export default function CompanyDetailScreen() {
@@ -61,6 +62,7 @@ export default function CompanyDetailScreen() {
     deleting,
     deleteCompany,
   } = useCompanyDetail(id);
+  const { profile } = useProfile();
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   // The typed blocked-delete result, rendered inline when a delete is refused.
@@ -248,7 +250,7 @@ export default function CompanyDetailScreen() {
                   company={company.name}
                   workType={WORK_TYPE_LABELS[application.workType]}
                   employmentType={EMPLOYMENT_TYPE_LABELS[application.employmentType]}
-                  appliedAt={formatDate(application.appliedAt)}
+                  appliedAt={formatDate(application.appliedAt, profile?.dateFormat)}
                   salary={formatSalary(
                     application.salaryMin,
                     application.salaryMax,

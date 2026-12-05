@@ -29,7 +29,14 @@ const EVENT_ICONS: Record<string, LucideIcon> = {
   rejected: XCircle,
 };
 
-export function Timeline({ events }: { events: ApplicationEvent[] }) {
+export function Timeline({
+  events,
+  dateFormat,
+}: {
+  events: ApplicationEvent[];
+  /** The profile's date format (Stage 9 UI pass) — every date renders in it. */
+  dateFormat?: string;
+}) {
   if (events.length === 0) {
     return <Text style={styles.empty}>No activity yet</Text>;
   }
@@ -57,7 +64,7 @@ export function Timeline({ events }: { events: ApplicationEvent[] }) {
               {event.description ? (
                 <Text style={styles.description}>{event.description}</Text>
               ) : null}
-              <Text style={styles.occurredAt}>{formatDate(event.occurredAt)}</Text>
+              <Text style={styles.occurredAt}>{formatDate(event.occurredAt, dateFormat)}</Text>
             </View>
           </View>
         );
