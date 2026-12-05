@@ -169,9 +169,9 @@ export default function CompanyDetailScreen() {
       </View>
 
       <View style={styles.stack}>
-        {/* Title block */}
+        {/* Title block — Phase 9.3: real logo when present, letter-mark fallback. */}
         <View style={styles.titleBlock}>
-          <Logo letter={initialsOf(company.name)} size={52} />
+          <Logo source={company.logoUrl} letter={initialsOf(company.name)} size={52} />
           <View style={styles.titleText}>
             <Text style={styles.companyName}>{company.name}</Text>
             {company.location ? (

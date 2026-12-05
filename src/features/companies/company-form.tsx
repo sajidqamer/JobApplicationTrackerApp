@@ -5,12 +5,17 @@
  * (7.6 "edit reuses the form"). Validation comes from `companyFormSchema`
  * (D3); the caller supplies prefill values, the busy flag and the submit
  * label, and renders any save error itself.
+ *
+ * Logo slot (Phase 9.3, plan Group 7): a preview plus a "Choose Logo"
+ * button wired to the caller's `onPickLogo` — the picked image uploads on
+ * save through the dedicated logo endpoint (the hook handles that; the
+ * logo is not a form field).
  */
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { StyleSheet, View } from "react-native";
 
-import { Button, MultilineInput, TextField } from "@/components/ui";
+import { Button, Logo, MultilineInput, TextField } from "@/components/ui";
 import { companyFormSchema, type CompanyFormValues } from "@/features/companies/schemas";
 import type { CompanyFormInitialValues } from "@/features/companies/use-company-form";
 import { space } from "@/theme";
@@ -20,6 +25,12 @@ export interface CompanyFormProps {
   submitting: boolean;
   onSubmit: (values: CompanyFormValues) => void;
   submitLabel: string;
+  /** Logo preview source (picked image, else the loaded company's logo). */
+  logoSource?: string;
+  /** Called when the user taps "Choose Logo". */
+  onPickLogo?: () => void;
+  /** Company name for the letter-mark fallback (edit mode). */
+  logoFallbackLetter?: string;
 }
 
 export function CompanyForm({
@@ -27,6 +38,9 @@ export function CompanyForm({
   submitting,
   onSubmit,
   submitLabel,
+  logoSource,
+  onPickLogo,
+  logoFallbackLetter,
 }: CompanyFormProps) {
   const {
     control,
@@ -39,6 +53,12 @@ export function CompanyForm({
 
   return (
     <View style={styles.stack}>
+      {onPickLogo ? (
+        <View style={styles.logoRow}>
+          <Logo source={logoSource} letter={logoFallbackLetter} size={64} />
+          <Button variant="outline" label="Choose Logo" onPress={onPickLogo} />
+        </View>
+      ) : null}
       <Controller
         control={control}
         name="name"
@@ -113,5 +133,10 @@ export function CompanyForm({
 const styles = StyleSheet.create({
   stack: {
     gap: space.lg,
+  },
+  logoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
   },
 });

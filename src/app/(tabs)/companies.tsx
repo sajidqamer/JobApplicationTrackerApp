@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { Building2, Plus, SearchX } from "lucide-react-native";
 
 import { Screen, ScreenTitleHeader } from "@/components/layout";
-import { CompanyCard, EmptyState, ErrorState, SearchInput, Skeleton } from "@/components/ui";
+import { CompanyCard, EmptyState, ErrorState, Logo, SearchInput, Skeleton } from "@/components/ui";
 import { formatDate, initialsOf } from "@/domain/application";
 import { useCompaniesList } from "@/features/companies";
 import { colors, space, typography } from "@/theme";
@@ -19,12 +19,22 @@ function lastApplicationLabel(lastApplicationAt: string | null): string {
   return lastApplicationAt === null ? "No applications" : `Last: ${formatDate(lastApplicationAt)}`;
 }
 
-/** One grid cell: CompanyCard fed from the derived summary. */
+/**
+ * One grid cell: CompanyCard fed from the derived summary. Phase 9.3: a
+ * company with a logo renders it (presigned `logoUrl` from the server);
+ * the initials letter-mark remains the fallback.
+ */
 function CompanyCell({ summary, onPress }: { summary: CompanySummary; onPress: () => void }) {
   return (
     <View style={styles.cell}>
       <CompanyCard
-        logo={<Text style={styles.logoText}>{initialsOf(summary.company.name)}</Text>}
+        logo={
+          summary.company.logoUrl ? (
+            <Logo source={summary.company.logoUrl} letter={initialsOf(summary.company.name)} />
+          ) : (
+            <Text style={styles.logoText}>{initialsOf(summary.company.name)}</Text>
+          )
+        }
         name={summary.company.name}
         applicationCount={countLabel(summary.applicationCount)}
         lastApplicationDate={lastApplicationLabel(summary.lastApplicationAt)}

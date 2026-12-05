@@ -34,14 +34,14 @@
 
 ## 3. Avatar upload — authorized and scoped (Phase 9.3)
 
-- [ ] Object Storage bucket provisioned for profile avatars **and company logos**, scoped to the `development` branch. _(Group 7)_
-- [ ] Upload is server-authorized: only the authenticated user can upload their own avatar, or a logo for one of their own companies; storage keys are derived from the session server-side (a client-supplied key for another user/company is rejected). _(Group 7)_
-- [ ] Upload validates content type and size; oversized/malformed files are rejected with a handled message. _(Group 7)_
-- [ ] Download is owner-scoped and served via URLs that do not expose credentials. _(Group 7)_
-- [ ] The binaries live only in Object Storage; `profiles.avatar_key` / `companies.logo_key` hold the keys; no image data in Postgres. _(Group 7)_
-- [ ] Profile tab integration: pick image → upload → avatar renders from `avatarUrl`; delete-avatar removes the obsolete object from storage and clears `avatar_key`. _(Group 7)_
-- [ ] Company form integration (user decision 2026-12-05): pick image on create/edit → logo renders from `logoUrl` on company cards and the detail screen; logo replacement or company deletion removes the obsolete object and clears `logo_key`. _(Group 7)_
-- [ ] Second-user probe: another authenticated user cannot fetch a foreign avatar **or company logo**. _(Group 7)_
+- [x] Object Storage bucket provisioned for profile avatars **and company logos**, scoped to the `development` branch. _(Group 7 — `media`, declared in `neon.ts`, provisioned by `neon deploy` on `development`)_
+- [x] Upload is server-authorized: only the authenticated user can upload their own avatar, or a logo for one of their own companies; storage keys are derived from the session server-side (a client-supplied key for another user/company is rejected). _(Group 7 — no client-supplied key exists; keys are always `avatars/<userId>/…` / `logos/<userId>/<companyId>/…`; foreign company logo POST → 404)_
+- [x] Upload validates content type and size; oversized/malformed files are rejected with a handled message. _(Group 7 — `text/plain` → 400 `invalid_file`, 6 MB → 400 `file_too_large`, missing field → 400 `invalid_upload`, unauthenticated → 401)_
+- [x] Download is owner-scoped and served via URLs that do not expose credentials. _(Group 7 — presigned GET (1 h) minted server-side per response for owner-scoped keys; the signature rides in the query string, no credentials; presigned GET → 200 `image/jpeg`)_
+- [x] The binaries live only in Object Storage; `profiles.avatar_key` / `companies.logo_key` hold the keys; no image data in Postgres. _(Group 7)_
+- [x] Profile tab integration: pick image → upload → avatar renders from `avatarUrl`; delete-avatar removes the obsolete object from storage and clears `avatar_key`. _(Group 7 — endpoints curl-verified end to end incl. subtree-empty cleanup; on-device render confirmation pending the user's Expo Go QA)_
+- [x] Company form integration (user decision 2026-12-05): pick image on create/edit → logo renders from `logoUrl` on company cards and the detail screen; logo replacement or company deletion removes the obsolete object and clears `logo_key`. _(Group 7 — replacement/deletion cleanup curl-verified (bucket listing empty); on-device render confirmation pending the user's Expo Go QA)_
+- [x] Second-user probe: another authenticated user cannot fetch a foreign avatar **or company logo**. _(Group 7 — second account: foreign company GET/logo POST → 404; the other user's avatar/logo URLs are minted only in the owner's own responses)_
 
 ## 4. Quality gate (Phase 9.4)
 

@@ -9,14 +9,15 @@
  * Serializers omit nullish optional fields rather than sending `null`, so
  * the client's optional properties (`location?`, `notes?`, …) behave exactly
  * like the mock repository's objects. Storage keys (`logo_key`) never leave
- * the server — companies serialize without any key field (tech-stack §11.1);
- * the `logoUrl` mapping arrives with Phase 9.3.
+ * the server — companies serialize `logo_key` as an owner-scoped presigned
+ * `logoUrl` (Phase 9.3), exactly like the profile's `avatar_key` mapping.
  */
 
 import type { Context } from "hono";
 import type { z } from "zod";
 
 import type { Application, ApplicationEvent, Company } from "../../../src/types";
+import { MAX_IMAGE_BYTES, isAllowedImageType, presignImageUrl } from "../../lib/storage";
 import { uuidIdSchema } from "../../lib/validation/common";
 import type { applicationEvents, applications, companies } from "../../db/schema";
 
@@ -78,8 +79,14 @@ const iso = (value: Date | string): string =>
 
 type CompanyRow = typeof companies.$inferSelect;
 
-/** DB row → `Company` domain object; `logo_key` is never exposed. */
-export function toCompany(row: CompanyRow): Company {
+/**
+ * DB row → `Company` domain object; `logo_key` is never exposed — when a
+ * logo exists it is serialized as an owner-scoped, credential-free presigned
+ * `logoUrl` (Phase 9.3, same mapping as the profile's `avatar_key`). The
+ * presign is local SigV4 computation, so the async hop is cheap even on
+ * list responses.
+ */
+export async function toCompany(row: CompanyRow): Promise<Company> {
   const company: Company = {
     id: row.id,
     name: row.name,
@@ -89,8 +96,53 @@ export function toCompany(row: CompanyRow): Company {
   if (row.websiteUrl != null) company.websiteUrl = row.websiteUrl;
   if (row.location != null) company.location = row.location;
   if (row.notes != null) company.notes = row.notes;
-  // logoUrl mapping (from logo_key) arrives with Phase 9.3.
+  if (row.logoKey) {
+    try {
+      company.logoUrl = await presignImageUrl(row.logoKey);
+    } catch (cause) {
+      // An unusable object must not 500 the whole list — the logo simply
+      // stays absent (the optional field behaves like the mock's undefined).
+      console.error(`[api] logo presign failed for ${row.id}:`, cause);
+    }
+  }
   return company;
+}
+
+/**
+ * Extract + validate one multipart image upload (Phase 9.3). Every upload
+ * route uses this so type/size enforcement is identical for avatars and
+ * logos; failures return the handled 400 shapes (validation.md §3 —
+ * oversized/malformed files never surface as 500s).
+ */
+export async function readUploadedImage(
+  c: Context,
+  kindLabel: string,
+): Promise<{ bytes: Uint8Array; contentType: string } | Response> {
+  let form: FormData;
+  try {
+    form = await c.req.formData();
+  } catch {
+    return invalidRequest(c, "invalid_upload", `The ${kindLabel} upload could not be read.`);
+  }
+  const file = form.get("file");
+  if (!(file instanceof File)) {
+    return invalidRequest(c, "invalid_upload", `Attach the ${kindLabel} as a "file" field.`);
+  }
+  if (!isAllowedImageType(file.type)) {
+    return invalidRequest(
+      c,
+      "invalid_file",
+      "Unsupported image type. Use JPEG, PNG, or WebP.",
+    );
+  }
+  if (file.size > MAX_IMAGE_BYTES) {
+    return invalidRequest(
+      c,
+      "file_too_large",
+      "Image is too large. Choose one under 5 MB.",
+    );
+  }
+  return { bytes: new Uint8Array(await file.arrayBuffer()), contentType: file.type };
 }
 
 type ApplicationRow = typeof applications.$inferSelect;

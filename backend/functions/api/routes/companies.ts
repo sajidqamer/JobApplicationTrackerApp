@@ -12,6 +12,13 @@
  * Request bodies are parsed with the Stage 8.2c contracts
  * (backend/lib/validation); validation failures return the handled 400
  * shape, never a 500.
+ *
+ * Logo uploads (Phase 9.3, Group 7): POST /companies/:id/logo accepts the
+ * multipart image for an ownership-verified company — the storage key is
+ * derived server-side from the session user id and the verified company id
+ * (never client-supplied), and the replaced object is deleted. Company
+ * deletion also removes its logo object (cleanup requirement). Logos are
+ * serialized to presigned `logoUrl`s by the shared toCompany helper.
  */
 
 import { and, asc, count, eq, ilike } from "drizzle-orm";
@@ -19,12 +26,20 @@ import { Hono } from "hono";
 
 import { applications as applicationsTable, companies as companiesTable } from "../../../db/schema";
 import { db } from "../../../lib/db";
+import { deleteImage, logoKeyPrefix, newImageKey, putImage } from "../../../lib/storage";
 import {
   companyListQuerySchema,
   createCompanySchema,
   updateCompanySchema,
 } from "../../../lib/validation";
-import { notFound, parseIdParam, toCompany, validationError, type ApiEnv } from "../helpers";
+import {
+  notFound,
+  parseIdParam,
+  readUploadedImage,
+  toCompany,
+  validationError,
+  type ApiEnv,
+} from "../helpers";
 
 export const companiesRoutes = new Hono<ApiEnv>();
 
@@ -48,7 +63,7 @@ companiesRoutes.get("/companies", async (c) => {
     )
     // Fixture-like order: oldest first (mock insertion order).
     .orderBy(asc(companiesTable.createdAt));
-  return c.json(rows.map(toCompany));
+  return c.json(await Promise.all(rows.map(toCompany)));
 });
 
 /** GET /companies/:id — detail, scoped by ownership. */
@@ -63,7 +78,7 @@ companiesRoutes.get("/companies/:id", async (c) => {
   if (!row) {
     return notFound(c, "Company not found.");
   }
-  return c.json(toCompany(row));
+  return c.json(await toCompany(row));
 });
 
 /** POST /companies — create; id and stamps are server-assigned. */
@@ -76,7 +91,7 @@ companiesRoutes.post("/companies", async (c) => {
     .insert(companiesTable)
     .values({ ...parsed.data, userId: c.get("userId") })
     .returning();
-  return c.json(toCompany(row), 201);
+  return c.json(await toCompany(row), 201);
 });
 
 /** PATCH /companies/:id — partial update, scoped by ownership. */
@@ -95,7 +110,43 @@ companiesRoutes.patch("/companies/:id", async (c) => {
   if (!row) {
     return notFound(c, "Company not found.");
   }
-  return c.json(toCompany(row));
+  return c.json(await toCompany(row));
+});
+
+/**
+ * POST /companies/:id/logo — multipart logo upload for one ownership-verified
+ * company (Phase 9.3). The key is derived server-side under the owner's
+ * subtree (`logos/<userId>/<companyId>/…`); a foreign id is 404 before any
+ * storage call, so another user's logo subtree is unreachable. The replaced
+ * object is deleted after the row points at the new key.
+ */
+companiesRoutes.post("/companies/:id/logo", async (c) => {
+  const id = parseIdParam(c);
+  if (id instanceof Response) return id;
+  const userId = c.get("userId");
+  const [row] = await db
+    .select({ id: companiesTable.id, logoKey: companiesTable.logoKey })
+    .from(companiesTable)
+    .where(and(eq(companiesTable.id, id), eq(companiesTable.userId, userId)))
+    .limit(1);
+  if (!row) {
+    return notFound(c, "Company not found.");
+  }
+  const upload = await readUploadedImage(c, "logo");
+  if (upload instanceof Response) {
+    return upload;
+  }
+  const key = newImageKey(logoKeyPrefix(userId, id), upload.contentType);
+  await putImage(key, upload.bytes, upload.contentType);
+  const [updated] = await db
+    .update(companiesTable)
+    .set({ logoKey: key, updatedAt: new Date() })
+    .where(and(eq(companiesTable.id, id), eq(companiesTable.userId, userId)))
+    .returning();
+  if (row.logoKey && row.logoKey !== key) {
+    await deleteImage(row.logoKey);
+  }
+  return c.json(await toCompany(updated));
 });
 
 /**
@@ -122,5 +173,9 @@ companiesRoutes.delete("/companies/:id", async (c) => {
     return c.json({ ok: false as const, reason: "has_applications", applicationCount });
   }
   await db.delete(companiesTable).where(eq(companiesTable.id, id));
+  // Cleanup (Phase 9.3): the logo object leaves storage with its row.
+  if (row.logoKey) {
+    await deleteImage(row.logoKey);
+  }
   return c.json({ ok: true as const });
 });
