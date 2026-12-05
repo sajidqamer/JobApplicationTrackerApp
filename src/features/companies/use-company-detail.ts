@@ -23,7 +23,7 @@ import type {
   CompanyRepository,
   DeleteCompanyResult,
 } from "@/repositories/interfaces";
-import { mockApplicationRepository, mockCompanyRepository } from "@/repositories/mock";
+import { neonApplicationRepository, neonCompanyRepository } from "@/repositories/neon";
 import type { Application, Company } from "@/types";
 
 export interface UseCompanyDetail {
@@ -52,8 +52,8 @@ export interface UseCompanyDetail {
 
 export function useCompanyDetail(
   id: string,
-  companyRepository: CompanyRepository = mockCompanyRepository,
-  applicationRepository: ApplicationRepository = mockApplicationRepository,
+  companyRepository: CompanyRepository = neonCompanyRepository,
+  applicationRepository: ApplicationRepository = neonApplicationRepository,
 ): UseCompanyDetail {
   const [company, setCompany] = useState<Company | null>(null);
   const [applications, setApplications] = useState<Application[]>([]);

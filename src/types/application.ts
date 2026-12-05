@@ -57,4 +57,10 @@ export interface ApplicationListOptions {
   status?: ApplicationStatusFilter;
   /** Sort by appliedAt (omitted leaves the repository's natural order). */
   sort?: ApplicationSortOrder;
+  /**
+   * Narrow to one company's applications — the `getApplicationsByCompany`
+   * step, served by the same composed endpoint in Part B (the mock filters
+   * it in-memory and ignores this field).
+   */
+  companyId?: string;
 }

@@ -17,7 +17,7 @@ import { useCallback, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 
 import type { ApplicationRepository, CompanyRepository } from "@/repositories/interfaces";
-import { mockApplicationRepository, mockCompanyRepository } from "@/repositories/mock";
+import { neonApplicationRepository, neonCompanyRepository } from "@/repositories/neon";
 import type { Application, ApplicationEvent, ApplicationStatus, Company } from "@/types";
 
 export interface UseApplicationDetail {
@@ -45,8 +45,8 @@ export interface UseApplicationDetail {
 
 export function useApplicationDetail(
   id: string,
-  applicationRepository: ApplicationRepository = mockApplicationRepository,
-  companyRepository: CompanyRepository = mockCompanyRepository,
+  applicationRepository: ApplicationRepository = neonApplicationRepository,
+  companyRepository: CompanyRepository = neonCompanyRepository,
 ): UseApplicationDetail {
   const [application, setApplication] = useState<Application | null>(null);
   const [company, setCompany] = useState<Company | null>(null);

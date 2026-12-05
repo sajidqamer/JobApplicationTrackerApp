@@ -17,10 +17,10 @@ import type {
   ProfileRepository,
 } from "@/repositories/interfaces";
 import {
-  mockApplicationRepository,
-  mockCompanyRepository,
-  mockProfileRepository,
-} from "@/repositories/mock";
+  neonApplicationRepository,
+  neonCompanyRepository,
+  neonProfileRepository,
+} from "@/repositories/neon";
 import type { Application, Company, UserProfile } from "@/types";
 
 /** How many recent applications the dashboard shows (D4). */
@@ -85,9 +85,9 @@ export interface DashboardData {
  * repositories while keeping the default singletons for the screen.
  */
 export function useDashboardData(
-  applicationRepository: ApplicationRepository = mockApplicationRepository,
-  companyRepository: CompanyRepository = mockCompanyRepository,
-  profileRepository: ProfileRepository = mockProfileRepository,
+  applicationRepository: ApplicationRepository = neonApplicationRepository,
+  companyRepository: CompanyRepository = neonCompanyRepository,
+  profileRepository: ProfileRepository = neonProfileRepository,
 ): DashboardData {
   const [applications, setApplications] = useState<Application[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);

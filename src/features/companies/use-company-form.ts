@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import type { CompanyRepository } from "@/repositories/interfaces";
-import { mockCompanyRepository } from "@/repositories/mock";
+import { neonCompanyRepository } from "@/repositories/neon";
 import type { Company, CreateCompanyInput } from "@/types";
 
 export interface CompanyFormInitialValues {
@@ -41,7 +41,7 @@ const asFormString = (value: string | undefined): string => value ?? "";
 
 export function useCompanyForm(
   id?: string,
-  companyRepository: CompanyRepository = mockCompanyRepository,
+  companyRepository: CompanyRepository = neonCompanyRepository,
 ): UseCompanyForm {
   const mode: "create" | "edit" = id ? "edit" : "create";
 
