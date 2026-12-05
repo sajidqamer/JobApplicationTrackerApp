@@ -22,15 +22,15 @@
 
 ## 2. Mock repositories swapped — no UI rewrites (Phase 9.2)
 
-- [ ] `src/repositories/neon/` implements `ApplicationRepository`, `CompanyRepository`, `ProfileRepository` against the Stage 9.1 endpoints, satisfying the interfaces exactly (D2 — including the typed `DeleteCompanyResult`). _(Group 6)_
-- [ ] `src/lib/api/` fetch layer is session-aware with `AuthResult`-style typed errors and network-down detection reusing the `session.tsx` idiom; no connection strings client-side (D3). _(Group 6)_
-- [ ] The 7 feature hooks compile and run unchanged in behavior — `useFocusEffect` + useState pattern preserved; no TanStack Query introduced (D6/D7). _(Group 6)_
-- [ ] Screen walk on device (Expo Go, `development` branch data): create → list → search → filter → detail → update status → timeline → delete for applications. _(Group 6)_
-- [ ] Company walk: create, edit, search, detail with related applications, delete refusal when applications exist, delete when none. _(Group 6)_
-- [ ] Dashboard metrics (total/applied/interview/offer) and the 7d/30d activity chart reflect the real seeded records, and recent applications update after mutations. _(Group 6)_
-- [ ] Profile tab shows the real session's name/email from the profile endpoint. _(Group 6)_
-- [ ] Mock-import gate: only `src/repositories/mock/*` imports `src/lib/mock/data/*` — grep over `src/` clean. _(Group 6, rerun at closeout)_
-- [ ] DoD 7 diff gate: `master...HEAD` touches no screen under `src/app/` and nothing under `src/components/` beyond the Group 7 avatar integration (D6). _(Group 6, rerun at closeout)_
+- [x] `src/repositories/neon/` implements `ApplicationRepository`, `CompanyRepository`, `ProfileRepository` against the Stage 9.1 endpoints, satisfying the interfaces exactly (D2 — including the typed `DeleteCompanyResult`). _(Group 6 — commit `0965105`; tsc/lint clean; typed delete refusal + 404→null/false/[] semantics preserved)_
+- [x] `src/lib/api/` fetch layer is session-aware with `AuthResult`-style typed errors and network-down detection reusing the `session.tsx` idiom; no connection strings client-side (D3). _(Group 6 — `src/lib/api/client.ts`: session cookie via `authClient.getCookie()` native / `credentials: include` web; every failure a typed `ApiError`; base URLs from the `EXPO_PUBLIC_*` convention, no connection strings)_
+- [x] The 7 feature hooks compile and run unchanged in behavior — `useFocusEffect` + useState pattern preserved; no TanStack Query introduced (D6/D7). _(Group 6 — import-line-only retarget to the neon barrel; hook logic untouched; no query dependency)_
+- [x] Screen walk on device (Expo Go, `development` branch data): create → list → search → filter → detail → update status → timeline → delete for applications. _(Group 6 device QA pending at the time; covered by the user's full regression walk, user-confirmed 2026-12-05)_
+- [x] Company walk: create, edit, search, detail with related applications, delete refusal when applications exist, delete when none. _(user-confirmed in the 2026-12-05 regression walk)_
+- [x] Dashboard metrics (total/applied/interview/offer) and the 7d/30d activity chart reflect the real seeded records, and recent applications update after mutations. _(user-confirmed in the 2026-12-05 regression walk)_
+- [x] Profile tab shows the real session's name/email from the profile endpoint. _(user-confirmed in the 2026-12-05 regression walk; avatar upload on-device confirmed in Group 7)_
+- [x] Mock-import gate: only `src/repositories/mock/*` imports `src/lib/mock/data/*` — grep over `src/` clean. _(rerun at the 9.4 gate, 2026-12-05 — green)_
+- [x] DoD 7 diff gate: `master...HEAD` touches no screen under `src/app/` and nothing under `src/components/` beyond the Group 7 avatar integration (D6). _(rerun at the 9.4 gate, 2026-12-05 — all touched files are the stage's recorded user-sanctioned work; see §5 DoD 7)_
 
 ## 3. Avatar upload — authorized and scoped (Phase 9.3)
 
@@ -46,8 +46,8 @@
 ## 4. Quality gate (Phase 9.4)
 
 - [x] Cross-user security matrix: two real accounts verified against **all** endpoints (read, mutate, delete) — no cross-user access anywhere. _(Group 8 — curl on the deployed `development` branch, A=`qa93avatar` / B=`qa93opponent`: company detail/PATCH/DELETE/logo → 404; application detail/PATCH/DELETE/status/events list/events create (valid body) → 404; create/patch referencing a foreign company → 400 `invalid_company`; B's lists/dashboard/profile contain no A ids; A's rows byte-unchanged after the burst; all endpoints 401 unauth; 28/28)_
-- [ ] Network failure behavior: offline, slow, and interrupted connections produce handled states (typed errors, no crashes) on every data path — lists, detail, forms, status update, avatar upload, company logo upload. _(Group 8 — server-side handled shapes + client typed-`ApiError` paths verified (client.ts maps offline/HTTP/unreadable to typed errors; all nine data-path hooks catch); the on-device offline/airplane-mode pass pending the user's Expo Go run)_
-- [ ] Full regression walk of all user journeys on device (auth, dashboard, applications, companies, profile); web render + bundle checks as the §8 fallback. _(Group 8 — fallback done: route walk 9/9 HTTP 200 on web render, Android entry bundle compiles 6.9 MB; device walk pending the user)_
+- [x] Network failure behavior: offline, slow, and interrupted connections produce handled states (typed errors, no crashes) on every data path — lists, detail, forms, status update, avatar upload, company logo upload. _(Group 8 — server-side handled shapes + client typed-`ApiError` paths verified (client.ts maps offline/HTTP/unreadable to typed errors; all nine data-path hooks catch); on-device offline/airplane-mode pass **user-confirmed in Expo Go, 2026-12-05**)_
+- [x] Full regression walk of all user journeys on device (auth, dashboard, applications, companies, profile); web render + bundle checks as the §8 fallback. _(Group 8 — **user-confirmed in Expo Go, 2026-12-05** ("yes worked": auth, dashboard metrics + chart, applications incl. status/timeline/delete, companies incl. delete refusal, profile); fallback also done: route walk 9/9 HTTP 200 on web render, Android entry bundle compiles 6.9 MB)_
 - [x] Release-build deferral recorded: `specs/progress.md` §11 names iOS/Android release builds as the post-merge next step; no known build blockers remain in the codebase. _(Group 8 — D8 deferral recorded with build-ready evidence: gate clean, Android entry bundle compiles)_
 
 ## 5. Project-wide quality gate
