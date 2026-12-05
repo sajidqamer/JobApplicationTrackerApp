@@ -282,9 +282,9 @@ Use this section to identify the exact phase currently being implemented.
 | Field             | Value                                                                              |
 | ----------------- | ---------------------------------------------------------------------------------- |
 | Current Stage     | Stage 9 — Real Data and Release (Part B)                                           |
-| Current Phase     | Phase 9.2 — Swap mock repositories (plan Group 6 next)                             |
+| Current Phase     | Phase 9.2 — Swap mock repositories (plan Group 6)                                  |
 | Phase Objective   | Neon repository implementations behind the existing interfaces, no UI rewrites     |
-| Phase Status      | Pending — 9.1 closeout checkpoint passed 2026-12-05 (validation.md §1 fully green) |
+| Phase Status      | Code complete + user-requested UX pass (2026-12-05); device QA walk in Expo Go pending |
 | Started Date      | 2026-12-05                                                                         |
 | Target Completion | —                                                                                  |
 | Completed Date    | —                                                                                  |
@@ -310,6 +310,32 @@ Side task (user request, 2026-12-05, done during Group 2): app logo generated (`
 ## 6. Phase Implementation History
 
 Append a new entry whenever a phase is completed.
+
+#### 9.x — User-requested UX pass on the swapped app (during Group 6 device QA feedback)
+
+**What Was Done** (commit `91497b3`, all per the user's 2026-12-05 message — these are sanctioned screen/component changes):
+
+- **Salary capture + display** (reverses the Stage 7 D7 form omission, user decision): optional Salary Min/Max (+ Currency) numeric fields on the add-application form, validated client-side as positive whole numbers with the min ≤ max CHECK mirrored in `addApplicationSchema`; `formatSalary` moved to `src/domain/application/labels.ts` (returns `undefined` when absent) and rendered on the ApplicationCard meta line (`salary?` prop) across the applications list, home recent list, and company related list, plus the detail screen's Salary row ("—" fallback).
+- **Spinners on blocking network waits** (user question "when should there be a spinner"): answer recorded — every action the user waits on gets a spinner (form submits already had `loading`); the status sheet now stays open with an ActivityIndicator until the atomic `updateStatus` resolves, closing on success and showing a retry caption on failure; both delete dialogs (application + company) keep their confirm button spinning (`ConfirmationDialog` new `busy` prop, cancel locked) and never close on a maybe-incomplete network action; list refetches stay silent by design (skeletons on first load only).
+- **Pakistan timezone** (user request): `DISPLAY_TIME_ZONE = "Asia/Karachi"` in `src/domain/dashboard/activity.ts`; `formatDate`, the chart axis labels, and `buildActivitySeries` buckets all pin to it (PKT has no DST). The backend's dashboard endpoint imports the same function, so server-side buckets match; date **storage** remains UTC instants.
+- **Activity chart light restyle** (user request): toggle labels "7 Days"/"30 Days" → "Week"/"Month"; chips use light fills (active = light lavender + purple text, inactive = muted surface) instead of the solid purple fill; filled bars switched from the purple gradient to the soft applied-green pastel with hollow zero days.
+- **Bell removed** from the home header (user request; notifications are out of scope — no indicator was added).
+- **`iconButton`/`iconGhost` render true circles**: the base `minHeight` (50) was overriding the 40-width icon-button variant and stretching it into a capsule; the variants now pin height + minHeight to `controlHeight.iconButton`.
+
+**Verification**: `npx tsc --noEmit` clean · `npx expo lint` clean · prettier clean · route walk `/`, `/home`, `/applications`, `/applications/add`, `/companies`, `/profile` all HTTP 200 on a fresh dev server. Device confirmation pending the Group 6 Expo Go walk.
+
+#### 9.2 — Swap mock repositories for Neon implementations (plan Group 6, code portion)
+
+**What Was Done** (commit `0965105`):
+
+- `src/lib/api/client.ts` — session-aware fetch layer: base URL from the recorded `EXPO_PUBLIC_API_URL` convention (dev-branch Function URL as default, mirroring the auth client; no connection strings, D3); native requests attach the Better Auth session cookie via `authClient.getCookie()` (the `expoClient` plugin's documented path for custom fetches), web render uses `credentials: "include"` with the Function's Allow-Credentials CORS; failures map to a typed `ApiError` (HTTP status + server code/message/fields) reusing the `session.tsx` idiom — fetch-level failures surface as the friendly offline message, 401 as a session-expired message.
+- `src/repositories/neon/{application,company,profile}.neon.ts` + barrel — the three repository interfaces implemented against the Phase 9.1 endpoints, satisfying them exactly (D2): composed `list()` maps 1:1 onto `GET /applications` (query/status/sort **and** the `companyId` narrowing `getApplicationsByCompany` uses); `updateStatus` is the server's atomic transaction (no client-composed events, D1); company delete returns the typed `has_applications` refusal verbatim, never thrown; 404s map to the mock's null (getById/update), false (delete), [] (events), and `{ok: true}` (absent company delete) semantics; `ApplicationListOptions` gained the optional `companyId` field the server's list contract already served.
+- The 7 feature hooks retargeted to the neon barrel — import lines and singleton names only; hook logic, the `useFocusEffect` pattern, and all screens/components untouched (D6/D7). No TanStack Query introduced.
+- Mock quarantine held: fixtures are imported only by `src/repositories/mock/*` (grep gate); no `src/app|components|features` file imports the mock barrel anymore; the mock barrel stays for the dev-only reset helper.
+
+**Verification**: `npx tsc --noEmit` clean · `npx expo lint` clean · prettier clean · mock-import gates green · DoD 7 clean for the swap itself (no `src/app/` or `src/components/` files touched) · web route walk 200 across `/`, `/home`, `/applications`, `/companies`, `/profile` · deployed `api` Function returns the unauth 401 shape. **Device QA in Expo Go (validation.md §2 walk) pending the user's confirmation.**
+
+Known consideration: search fires one network request per keystroke (the mock was instant; hooks intentionally unchanged per D7) — flagged to the user for the device walk.
 
 #### 9.1 — Phase closeout checkpoint (plan Group 5)
 
