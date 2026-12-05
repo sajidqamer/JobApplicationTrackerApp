@@ -98,7 +98,9 @@ export default function HomeScreen() {
             </Text>
           </View>
           <View style={styles.headerActions}>
-            <Avatar initials={avatarInitials} />
+            {/* Phase 9.3: the real avatar (presigned URL from the profile
+              read the dashboard hook already performs); initials fallback. */}
+            <Avatar source={profile?.avatarUrl} initials={avatarInitials} />
           </View>
         </View>
 

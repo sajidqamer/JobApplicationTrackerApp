@@ -56,7 +56,10 @@ export function CompanyForm({
     <View style={styles.stack}>
       {onPickLogo ? (
         <View style={styles.logoStack}>
-          <Logo source={logoSource} letter={logoFallbackLetter} size={64} />
+          {/* Preview only when there is an image to show — in create mode
+            with nothing picked yet, the button sits flush at the top of the
+            form instead of under an empty placeholder box (user request). */}
+          {logoSource ? <Logo source={logoSource} letter={logoFallbackLetter} size={64} /> : null}
           <Button variant="outline" label="Choose Logo" onPress={onPickLogo} />
         </View>
       ) : null}
@@ -136,6 +139,6 @@ const styles = StyleSheet.create({
     gap: space.lg,
   },
   logoStack: {
-    gap: space.sm,
+    gap: space.xs,
   },
 });

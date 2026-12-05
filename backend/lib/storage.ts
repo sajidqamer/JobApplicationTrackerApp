@@ -35,8 +35,18 @@ const s3 = new S3Client({ forcePathStyle: true });
 /** The single private bucket declared in neon.ts (branch-scoped). */
 const BUCKET = "media";
 
-/** Presigned-GET lifetime: short-lived by design; hooks refetch on focus. */
-const DOWNLOAD_TTL_SECONDS = 60 * 60;
+/**
+ * Presigned-GET lifetime. Longer than the skill's default 1 h deliberately:
+ * the URL is signed with an hour-floored date (below), so every presign of
+ * the same key within the same hour produces a byte-identical URL — the
+ * client's image cache hits instead of reloading, which kills the
+ * avatar/logo flicker on focus refetches (device QA, 2026-12-05). Worst
+ * case remaining validity is 23 h; the signature still exposes no
+ * credentials.
+ */
+const DOWNLOAD_TTL_SECONDS = 24 * 60 * 60;
+/** URL-stability window: all presigns within one hour share one URL. */
+const STABLE_WINDOW_MS = 60 * 60 * 1000;
 
 /** Allowed upload content types → canonical file extension for keys. */
 const ALLOWED_IMAGE_TYPES: Record<string, string> = {
@@ -96,11 +106,14 @@ export async function deleteImage(key: string): Promise<void> {
 /**
  * Credential-free read URL: a presigned GET for the owner-scoped key
  * (signature in the query string, not credentials). Minted per response —
- * cheap local signing, and each fetch issues fresh URLs so the TTL never
- * strands a rendered image.
+ * cheap local signing — but signed with an hour-floored date so repeated
+ * presigns of the same key within the window yield the identical URL and
+ * the client's image cache absorbs the focus refetches (see the TTL note).
  */
 export async function presignImageUrl(key: string): Promise<string> {
+  const signingDate = new Date(Math.floor(Date.now() / STABLE_WINDOW_MS) * STABLE_WINDOW_MS);
   return getSignedUrl(s3, new GetObjectCommand({ Bucket: BUCKET, Key: key }), {
     expiresIn: DOWNLOAD_TTL_SECONDS,
+    signingDate,
   });
 }
