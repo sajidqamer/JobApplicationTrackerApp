@@ -17,6 +17,7 @@ import {
   STATUS_FILTER_OPTIONS,
   WORK_TYPE_LABELS,
   formatDate,
+  formatSalary,
   initialsOf,
 } from "@/domain/application";
 import { useApplicationsList } from "@/features/applications";
@@ -41,6 +42,11 @@ function ApplicationRow({
       workType={WORK_TYPE_LABELS[application.workType]}
       employmentType={EMPLOYMENT_TYPE_LABELS[application.employmentType]}
       appliedAt={formatDate(application.appliedAt)}
+      salary={formatSalary(
+        application.salaryMin,
+        application.salaryMax,
+        application.salaryCurrency,
+      )}
       status={application.status}
       onPress={onPress}
     />

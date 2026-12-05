@@ -78,6 +78,9 @@ export default function AddApplicationScreen() {
       jobUrl: "",
       appliedAt: todayIso(),
       status: "applied",
+      salaryMin: "",
+      salaryMax: "",
+      salaryCurrency: "",
       notes: "",
     },
   });
@@ -100,6 +103,9 @@ export default function AddApplicationScreen() {
       jobUrl: values.jobUrl?.trim() || undefined,
       appliedAt: new Date(values.appliedAt).toISOString(),
       status: values.status,
+      salaryMin: values.salaryMin ? Number(values.salaryMin) : undefined,
+      salaryMax: values.salaryMax ? Number(values.salaryMax) : undefined,
+      salaryCurrency: values.salaryCurrency?.trim() || undefined,
       notes: values.notes?.trim() || undefined,
     });
     if (ok) {
@@ -207,6 +213,55 @@ export default function AddApplicationScreen() {
               onChangeText={field.onChange}
               onBlur={field.onBlur}
               error={fieldState.error?.message}
+            />
+          )}
+        />
+
+        {/* Salary capture (user request, 2026-12-05): optional min/max +
+          currency, mirrored against the table's CHECK by the schema. */}
+        <Controller
+          control={control}
+          name="salaryMin"
+          render={({ field, fieldState }) => (
+            <TextField
+              label="Salary Min (optional)"
+              placeholder="e.g. 85000"
+              keyboardType="numeric"
+              value={field.value ?? ""}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="salaryMax"
+          render={({ field, fieldState }) => (
+            <TextField
+              label="Salary Max (optional)"
+              placeholder="e.g. 110000"
+              keyboardType="numeric"
+              value={field.value ?? ""}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="salaryCurrency"
+          render={({ field }) => (
+            <TextField
+              label="Currency (optional)"
+              placeholder="e.g. PKR"
+              autoCapitalize="characters"
+              value={field.value ?? ""}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
             />
           )}
         />

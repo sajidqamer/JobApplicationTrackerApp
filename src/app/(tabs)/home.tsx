@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Bell, Briefcase, Calendar, Inbox, Plus, Send, Trophy } from "lucide-react-native";
+import { Briefcase, Calendar, Inbox, Plus, Send, Trophy } from "lucide-react-native";
 
 import { Screen } from "@/components/layout";
 import {
@@ -17,6 +17,7 @@ import {
   EMPLOYMENT_TYPE_LABELS,
   WORK_TYPE_LABELS,
   formatDate,
+  formatSalary,
   initialsOf,
 } from "@/domain/application";
 import { firstNameOf, getGreeting } from "@/domain/dashboard";
@@ -46,6 +47,11 @@ function RecentApplicationRow({
       workType={WORK_TYPE_LABELS[application.workType]}
       employmentType={EMPLOYMENT_TYPE_LABELS[application.employmentType]}
       appliedAt={formatDate(application.appliedAt)}
+      salary={formatSalary(
+        application.salaryMin,
+        application.salaryMax,
+        application.salaryCurrency,
+      )}
       status={application.status}
       onPress={onPress}
     />
@@ -82,7 +88,9 @@ export default function HomeScreen() {
   return (
     <Screen scrollable>
       <View style={styles.stack}>
-        {/* Header row: greeting + avatar, decorative bell (D7 / requirements §2). */}
+        {/* Header row: greeting + avatar. The decorative bell was removed
+          (user request, 2026-12-05): notifications are not part of the
+          current scope, so the slot shows only the avatar. */}
         <View style={styles.headerRow}>
           <View style={styles.headerText}>
             <Text style={styles.greeting}>
@@ -90,7 +98,6 @@ export default function HomeScreen() {
             </Text>
           </View>
           <View style={styles.headerActions}>
-            <Button variant="iconButton" icon={Bell} />
             <Avatar initials={avatarInitials} />
           </View>
         </View>

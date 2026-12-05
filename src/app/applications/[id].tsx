@@ -10,7 +10,7 @@
  * `ScreenHeader` itself is not extended (plan Group 4).
  */
 import { useState } from "react";
-import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   Calendar,
@@ -42,6 +42,7 @@ import {
   EMPLOYMENT_TYPE_LABELS,
   WORK_TYPE_LABELS,
   formatDate,
+  formatSalary,
   initialsOf,
 } from "@/domain/application";
 import { Timeline } from "@/features/applications/timeline";
@@ -56,14 +57,6 @@ const STATUS_OPTIONS: RadioOption<ApplicationStatus>[] = [
   { value: "rejected", label: "Rejected" },
 ];
 
-/** Salary display (plan D7): range + currency, single bound, or "—". */
-function formatSalary(min?: number, max?: number, currency?: string): string {
-  if (min != null && max != null) return `${min}–${max} ${currency ?? ""}`.trim();
-  if (min != null) return `${min}+ ${currency ?? ""}`.trim();
-  if (max != null) return `up to ${max} ${currency ?? ""}`.trim();
-  return "—";
-}
-
 export default function ApplicationDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -76,10 +69,14 @@ export default function ApplicationDetailScreen() {
     refresh,
     updatingStatus,
     updateStatus,
+    deleting,
     deleteApplication,
   } = useApplicationDetail(id);
 
   const [statusSheetOpen, setStatusSheetOpen] = useState(false);
+  // Set when a status update fails — the sheet stays open so the user can
+  // retry (the record is unchanged on a failed update).
+  const [statusError, setStatusError] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   if (error) {
@@ -130,10 +127,29 @@ export default function ApplicationDetailScreen() {
   const companyName = company?.name ?? "Unknown company";
   const currentStatusOption = STATUS_OPTIONS.find((option) => option.value === application.status);
 
+  // Status change — the sheet stays open with a spinner while the atomic
+  // update roundtrips; on success it closes (the timeline refetch is part
+  // of the hook's update), on failure it stays open with a retry message.
+  const handleStatusSelect = async (status: ApplicationStatus) => {
+    if (updatingStatus) return;
+    setStatusError(false);
+    const ok = await updateStatus(status);
+    if (ok) {
+      setStatusSheetOpen(false);
+    } else {
+      setStatusError(true);
+    }
+  };
+
+  // Delete — the dialog stays open with a spinning confirm until the
+  // delete resolves; a false result (not found or network failure) keeps
+  // it open so the user can retry or cancel.
   const confirmDelete = async () => {
-    setDeleteDialogOpen(false);
     const ok = await deleteApplication();
-    if (ok) router.back(); // the list refreshes on focus
+    if (ok) {
+      setDeleteDialogOpen(false);
+      router.back(); // the list refreshes on focus
+    }
   };
 
   return (
@@ -192,11 +208,13 @@ export default function ApplicationDetailScreen() {
             <MetaRow
               icon={CircleDollarSign}
               label="Salary"
-              value={formatSalary(
-                application.salaryMin,
-                application.salaryMax,
-                application.salaryCurrency,
-              )}
+              value={
+                formatSalary(
+                  application.salaryMin,
+                  application.salaryMax,
+                  application.salaryCurrency,
+                ) ?? "—"
+              }
             />
             <MetaRow
               icon={ExternalLink}
@@ -243,11 +261,15 @@ export default function ApplicationDetailScreen() {
         </View>
       </View>
 
-      {/* Status sheet: radios — selecting updates atomically, then closes. */}
+      {/* Status sheet: selecting updates atomically with a spinner while
+        the request roundtrips; the sheet closes only on success. */}
       <BottomSheet
         visible={statusSheetOpen}
         onClose={() => {
-          setStatusSheetOpen(false);
+          if (!updatingStatus) {
+            setStatusSheetOpen(false);
+            setStatusError(false);
+          }
         }}
       >
         <Text style={styles.sheetTitle}>Update status</Text>
@@ -255,11 +277,20 @@ export default function ApplicationDetailScreen() {
           options={STATUS_OPTIONS}
           value={application.status}
           onChange={(status) => {
-            setStatusSheetOpen(false);
-            void updateStatus(status);
+            void handleStatusSelect(status);
           }}
         />
-        {updatingStatus ? <Text style={styles.updating}>Updating...</Text> : null}
+        {updatingStatus ? (
+          <View style={styles.updatingRow}>
+            <ActivityIndicator size="small" color={colors.primary.default} />
+            <Text style={styles.updating}>Updating status...</Text>
+          </View>
+        ) : null}
+        {statusError ? (
+          <Text style={styles.statusError}>
+            Could not update the status. Check your connection and try again.
+          </Text>
+        ) : null}
       </BottomSheet>
 
       {/* Delete (7.4): confirmed; message states the timeline goes with it. */}
@@ -268,11 +299,16 @@ export default function ApplicationDetailScreen() {
         title="Delete Application"
         message="This permanently removes the application and its timeline events. This cannot be undone."
         confirmLabel="Delete"
+        busy={deleting}
         onCancel={() => {
-          setDeleteDialogOpen(false);
+          if (!deleting) {
+            setDeleteDialogOpen(false);
+          }
         }}
         onConfirm={() => {
-          void confirmDelete();
+          if (!deleting) {
+            void confirmDelete();
+          }
         }}
       />
     </Screen>
@@ -382,6 +418,16 @@ const styles = StyleSheet.create({
   updating: {
     ...typography.caption,
     color: colors.text.tertiary,
+  },
+  updatingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+    marginTop: space.md,
+  },
+  statusError: {
+    ...typography.caption,
+    color: colors.destructive.text,
     marginTop: space.md,
   },
   skeletonHeading: {

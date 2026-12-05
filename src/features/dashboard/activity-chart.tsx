@@ -5,7 +5,8 @@
  * and its zero state only serve the dashboard, so it does not qualify as a
  * shared Stage 2 inventory component. Bars are applications-per-day from
  * `useActivitySeries` (which wraps the Group 1 `buildActivitySeries`); the
- * 7/30-day toggle is pill chips with the purple accent as the active state.
+ * Week/Month toggle is light pill chips (user request, 2026-12-05: no
+ * solid purple fill in this card — light pastels throughout).
  * All colors/typography come from `@/theme` — token-only styling.
  */
 import { Pressable, View, StyleSheet, Text, type LayoutChangeEvent } from "react-native";
@@ -14,13 +15,13 @@ import { BarChart } from "react-native-gifted-charts";
 import { CalendarX } from "lucide-react-native";
 
 import { useActivitySeries } from "@/features/dashboard/use-activity-series";
-import type { ActivityBucket } from "@/domain/dashboard";
+import { DISPLAY_TIME_ZONE, type ActivityBucket } from "@/domain/dashboard";
 import { colors, controlHeight, radii, space, typography } from "@/theme";
 import type { Application } from "@/types";
 
 const PERIOD_OPTIONS = [
-  { key: "7d", label: "7 Days" },
-  { key: "30d", label: "30 Days" },
+  { key: "7d", label: "Week" },
+  { key: "30d", label: "Month" },
 ] as const;
 
 /**
@@ -30,7 +31,11 @@ const PERIOD_OPTIONS = [
  */
 function toAxisLabel(dateKey: string, period: "7d" | "30d"): string {
   const [year, month, day] = dateKey.split("-").map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString("en-US", {
+  // dateKey is a pure calendar day (no offset), so read it as UTC midnight
+  // and format it in the display timezone — the same zone the buckets and
+  // every other date label use.
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", {
+    timeZone: DISPLAY_TIME_ZONE,
     month: period === "30d" ? "short" : undefined,
     day: period === "30d" ? "numeric" : undefined,
     weekday: period === "7d" ? "short" : undefined,
@@ -43,9 +48,9 @@ function dayNumberOf(dateKey: string): string {
 }
 
 /**
- * Bucket → gifted-charts bar. Filled bars use a vertical linear gradient
- * (lighter `primary.gradientStart` at the top down to `primary.default`);
- * zero days get a faint flat lavender stub.
+ * Bucket → gifted-charts bar. Filled bars use the soft applied-green
+ * pastel (user request: light colors instead of the purple accent here);
+ * zero days stay hollow so filled bars read against the white card.
  */
 function toBar(
   bucket: ActivityBucket,
@@ -61,9 +66,8 @@ function toBar(
   return {
     value: bucket.count,
     label: toAxisLabel(bucket.date, period),
-    frontColor: filled ? colors.primary.default : colors.primary.light,
-    showGradient: filled,
-    gradientColor: colors.primary.gradientStart,
+    frontColor: filled ? colors.status.applied.bg : "transparent",
+    showGradient: false,
   };
 }
 
@@ -211,10 +215,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   chipActive: {
-    backgroundColor: colors.primary.default,
+    backgroundColor: colors.primary.light,
   },
   chipInactive: {
-    backgroundColor: colors.primary.light,
+    backgroundColor: colors.surface.muted,
   },
   chipPressed: {
     opacity: 0.8,
@@ -223,10 +227,10 @@ const styles = StyleSheet.create({
     ...typography.label,
   },
   chipLabelActive: {
-    color: colors.text.inverse,
+    color: colors.primary.default,
   },
   chipLabelInactive: {
-    color: colors.primary.default,
+    color: colors.text.secondary,
   },
   xAxisLabel: {
     ...typography.caption,

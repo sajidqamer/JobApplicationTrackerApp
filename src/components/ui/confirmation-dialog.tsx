@@ -21,6 +21,12 @@ type ConfirmationDialogProps = {
   cancelLabel?: string;
   onConfirm?: () => void;
   onCancel: () => void;
+  /**
+   * True while the confirmed action is in flight (a network delete, for
+   * instance): the confirm button spins and both buttons lock until it
+   * resolves — the dialog never closes on a maybe-incomplete action.
+   */
+  busy?: boolean;
 };
 
 export function ConfirmationDialog({
@@ -31,6 +37,7 @@ export function ConfirmationDialog({
   cancelLabel = "Cancel",
   onConfirm,
   onCancel,
+  busy = false,
 }: ConfirmationDialogProps) {
   return (
     <Modal visible={visible} onClose={onCancel} style={styles.card}>
@@ -39,8 +46,8 @@ export function ConfirmationDialog({
         <Text style={styles.message}>{message}</Text>
       </View>
       <View style={[styles.gap, styles.actions]}>
-        <Button variant="ghost" label={cancelLabel} onPress={onCancel} />
-        <Button variant="destructive" label={confirmLabel} onPress={onConfirm} />
+        <Button variant="ghost" label={cancelLabel} onPress={onCancel} disabled={busy} />
+        <Button variant="destructive" label={confirmLabel} onPress={onConfirm} loading={busy} />
       </View>
     </Modal>
   );

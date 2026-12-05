@@ -41,6 +41,7 @@ import {
   EMPLOYMENT_TYPE_LABELS,
   WORK_TYPE_LABELS,
   formatDate,
+  formatSalary,
   initialsOf,
 } from "@/domain/application";
 import { useCompanyDetail } from "@/features/companies/use-company-detail";
@@ -57,6 +58,7 @@ export default function CompanyDetailScreen() {
     loading,
     error,
     refresh,
+    deleting,
     deleteCompany,
   } = useCompanyDetail(id);
 
@@ -110,21 +112,30 @@ export default function CompanyDetailScreen() {
   }
 
   const confirmDelete = async () => {
-    setDeleteDialogOpen(false);
-    const result = await deleteCompany();
-    if (result.ok) {
-      router.back(); // the list refreshes on focus
-      return;
+    // The dialog stays open with a spinning confirm until the delete
+    // resolves — it never closes on a maybe-incomplete network action.
+    try {
+      const result = await deleteCompany();
+      setDeleteDialogOpen(false);
+      if (result.ok) {
+        router.back(); // the list refreshes on focus
+        return;
+      }
+      // Blocked delete (typed result, per the repository contract): keep the
+      // company and render the reason inline — never an error treatment.
+      setBlockedNotice(
+        result.reason === "has_applications"
+          ? `This company has ${result.applicationCount} ${
+              result.applicationCount === 1 ? "application" : "applications"
+            }. Delete or move them first.`
+          : "This company can't be deleted right now.",
+      );
+    } catch {
+      // Network-level failure (the typed blocked result is returned, never
+      // thrown): keep the company, tell the user, leave the dialog closed.
+      setDeleteDialogOpen(false);
+      setBlockedNotice("Couldn't delete the company. Check your connection and try again.");
     }
-    // Blocked delete (typed result, per the repository contract): keep the
-    // company and render the reason inline — never an error treatment.
-    setBlockedNotice(
-      result.reason === "has_applications"
-        ? `This company has ${result.applicationCount} ${
-            result.applicationCount === 1 ? "application" : "applications"
-          }. Delete or move them first.`
-        : "This company can't be deleted right now.",
-    );
   };
 
   return (
@@ -235,6 +246,11 @@ export default function CompanyDetailScreen() {
                   workType={WORK_TYPE_LABELS[application.workType]}
                   employmentType={EMPLOYMENT_TYPE_LABELS[application.employmentType]}
                   appliedAt={formatDate(application.appliedAt)}
+                  salary={formatSalary(
+                    application.salaryMin,
+                    application.salaryMax,
+                    application.salaryCurrency,
+                  )}
                   status={application.status}
                   onPress={() => router.push(`/applications/${application.id}`)}
                 />
@@ -250,11 +266,16 @@ export default function CompanyDetailScreen() {
         title="Delete Company"
         message="This permanently removes the company. Companies with applications cannot be deleted."
         confirmLabel="Delete"
+        busy={deleting}
         onCancel={() => {
-          setDeleteDialogOpen(false);
+          if (!deleting) {
+            setDeleteDialogOpen(false);
+          }
         }}
         onConfirm={() => {
-          void confirmDelete();
+          if (!deleting) {
+            void confirmDelete();
+          }
         }}
       />
     </Screen>
