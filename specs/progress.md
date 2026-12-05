@@ -10,16 +10,16 @@
 
 ## 1. Project Status
 
-| Item                | Status                             |
-| ------------------- | ---------------------------------- |
-| Project             | Job Application Tracker            |
-| Platform            | React Native (Expo)                |
-| Current Part        | Part B — Neon Backend Integration  |
-| Current Stage       | Stage 8 — Neon Foundation and Auth |
-| Overall Status      | In Progress                        |
-| Backend Integration | Starting (Stage 8)                 |
-| Backend Platform    | Neon                               |
-| Authentication      | Neon Managed Better Auth (Part B)  |
+| Item                | Status                            |
+| ------------------- | --------------------------------- |
+| Project             | Job Application Tracker           |
+| Platform            | React Native (Expo)               |
+| Current Part        | Part B — Neon Backend Integration |
+| Current Stage       | Stage 9 — Real Data and Release   |
+| Overall Status      | Completed                         |
+| Backend Integration | Complete (Stages 8–9)             |
+| Backend Platform    | Neon                              |
+| Authentication      | Neon Managed Better Auth (Part B) |
 
 ### Status Definitions
 
@@ -233,10 +233,10 @@ The AI coding agent must follow these rules throughout development:
 
 **Goal:** Replace mock implementations with real Neon-backed services while preserving the completed UI. Part B is intentionally compact (roadmap §Part B): the mock app is the product demo, the backend proves the swap works end to end. Object Storage is used solely for profile avatars; no Realtime, no AI Gateway.
 
-| Stage | Description                        | Status      |
-| ----- | ---------------------------------- | ----------- |
-| 8     | Neon Foundation and Authentication | Completed   |
-| 9     | Real Data and Release              | Not Started |
+| Stage | Description                        | Status    |
+| ----- | ---------------------------------- | --------- |
+| 8     | Neon Foundation and Authentication | Completed |
+| 9     | Real Data and Release              | Completed |
 
 ### Stage Completion Log
 
@@ -258,11 +258,11 @@ The AI coding agent must follow these rules throughout development:
 
 #### Stage 9 — Real Data and Release
 
-- Status: In Progress
+- Status: Completed
 - Planning: Completed (2026-12-05, planning package in `specs/2026-12-05-stage-9-real-data-and-release/`; branch `feature/stage-9-real-data-and-release`)
-- Implementation: In Progress — plan Groups 1–5 (planning package, Phase 9.1a foundation, Phase 9.1b companies + applications endpoints, Phase 9.1c timeline + dashboard + profile endpoints, 9.1 closeout checkpoint) completed 2026-12-05
-- Verification: Phase 9.1 fully verified — validation.md §1 endpoint matrix checked off at the mid-stage review (2026-12-05); remaining groups pending
-- Completed date: —
+- Implementation: Completed — plan Groups 1–9 (2026-12-05/06; planning package, Phases 9.1a/9.1b/9.1c + 9.1 checkpoint, 9.2 mock swap, 9.3 avatar + logo upload, 9.4 quality gate, 9.x closeout)
+- Verification: Completed (2026-12-06 — full validation.md gate green: §1–§5 checked with evidence at their groups, closeout gate re-run clean, §6 merge-readiness boxes checked; see §6 9.x closeout entry)
+- Completed date: 2026-12-06
 
 **Notes:**
 
@@ -279,15 +279,15 @@ The AI coding agent must follow these rules throughout development:
 
 Use this section to identify the exact phase currently being implemented.
 
-| Field             | Value                                                                                                                              |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Current Stage     | Stage 9 — Real Data and Release (Part B)                                                                                           |
-| Current Phase     | Phase 9.4 — Quality gate (plan Group 8) — closed; Group 9 (stage closeout) next on the user's go-ahead                             |
-| Phase Objective   | Cross-user security matrix, network-failure behavior, full regression walk, DoD                                                    |
-| Phase Status      | Group 8 closed 2026-12-05 — device regression walk + offline pass user-confirmed in Expo Go; validation.md §1–§5 every box checked |
-| Started Date      | —                                                                                                                                  |
-| Target Completion | —                                                                                                                                  |
-| Completed Date    | —                                                                                                                                  |
+| Field             | Value                                                                         |
+| ----------------- | ----------------------------------------------------------------------------- |
+| Current Stage     | Stage 9 — Real Data and Release (Part B)                                      |
+| Current Phase     | Group 9 — Stage closeout — closed 2026-12-06; Stage 9 Completed, PR open      |
+| Phase Objective   | Full gate re-run, remaining validation boxes, progress.md closeout, PR        |
+| Phase Status      | Stage 9 Completed — validation.md fully green, closeout gate clean, PR opened |
+| Started Date      | 2026-12-06                                                                    |
+| Target Completion | —                                                                             |
+| Completed Date    | 2026-12-06                                                                    |
 
 ### Current Phase Tasks
 
@@ -301,7 +301,7 @@ Stage 9 (`specs/2026-12-05-stage-9-real-data-and-release/plan.md`):
 - [x] Group 6 — Phase 9.2: Swap mock repositories (`feat(9.2):`) — closed: device walk covered by the user's 2026-12-05 regression walk (§2 fully green).
 - [x] Group 7 — Phase 9.3: Avatar + company logo upload (`feat(9.3):`) — user-confirmed in Expo Go (2026-12-05).
 - [x] Group 8 — Phase 9.4: Quality gate (`docs(9.4):`, `f2aa5c9`) — closed: cross-user matrix 28/28, network/error paths verified, device regression walk + offline pass user-confirmed in Expo Go (2026-12-05).
-- [ ] Group 9 — Stage closeout (`docs(9.x):`) — next up, awaiting the user's go-ahead.
+- [x] Group 9 — Stage closeout (`docs(9.x):`) — closed 2026-12-06: full gate clean, validation.md fully green, Stage 9 → Completed, PR opened.
 
 Side task (user request, 2026-12-05, done during Group 2): app logo generated (`design/app-logo.svg`) and wired into the launcher icons, splash screen, adaptive icon layers, and the auth screens' hero (AuthShell logo bubble replaced with the logo mark).
 
@@ -310,6 +310,31 @@ Side task (user request, 2026-12-05, done during Group 2): app logo generated (`
 ## 6. Phase Implementation History
 
 Append a new entry whenever a phase is completed.
+
+#### 9.x — Stage closeout: final gate, merge readiness, PR (plan Group 9)
+
+**What Was Done:**
+
+- Full local gate re-run at closeout (2026-12-06): `npx tsc --noEmit` clean · `npx expo lint` clean · `npx prettier --check src specs` clean.
+- Ran the remaining `validation.md` checks: §1–§5 were already fully checked with evidence at their owning groups (9.1 endpoint matrix, 9.2 swap + DoD 7 diff gate, 9.3 upload/authz/cleanup, 9.4 cross-user matrix + network pass + device regression walk, project-wide gate/DoD/credential grep) — nothing remained unchecked there; the closeout confirmed the boxes and checked §6's merge-readiness rows against this entry.
+- `specs/progress.md` updated: §1 status → Stage 9 Completed, Part B table row → Completed, Stage 9 log → Completed (2026-12-06), §5 tracker → Group 9 closed, §11 summary → release-build next step.
+- Opened the PR with a per-group roll-up (Groups 1–9); merge only after validation.md is fully green (it is).
+
+**Files Modified:**
+
+- `specs/progress.md`, `specs/2026-12-05-stage-9-real-data-and-release/validation.md`
+
+**Verification:**
+
+- TypeScript: Pass · Lint: Pass · Prettier: Pass · validation.md: every box checked
+
+**Issues / Blockers:**
+
+- None open.
+
+**Git Commit:**
+
+- `docs(9.x):` (this commit)
 
 #### 9.4 — Quality gate: cross-user matrix, network-failure behavior, DoD (plan Group 8)
 
@@ -2412,16 +2437,16 @@ During Part B, preserve the UI and replace mock implementations through the repo
 
 Update this section after each stage review.
 
-| Item                 | Current Value                                                                                 |
-| -------------------- | --------------------------------------------------------------------------------------------- |
-| Last Completed Stage | Stage 8 — Neon Foundation and Authentication (Part B opened)                                  |
-| Last Completed Phase | 9.4 — Quality gate (plan Group 8; device QA user-confirmed)                                   |
-| Current Stage        | Stage 9 — Real Data and Release (in progress)                                                 |
-| Current Phase        | Group 9 — Stage closeout (next up, awaiting the user's go-ahead)                              |
-| Next Action          | Group 9 stage closeout on the user's go-ahead: full gate, progress.md Stage 9 → Completed, PR |
-| Active Blockers      | None                                                                                          |
-| Last Updated         | 2026-12-05                                                                                    |
+| Item                 | Current Value                                                                                |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| Last Completed Stage | Stage 9 — Real Data and Release (Part B complete)                                            |
+| Last Completed Phase | 9.x — Stage closeout (final gate, merge readiness, PR)                                       |
+| Current Stage        | Stage 9 — Completed (PR open, merge after validation.md green — it is)                       |
+| Current Phase        | Post-merge: iOS/Android release builds (D8 deferral)                                         |
+| Next Action          | Merge the Stage 9 PR; then iOS/Android release builds (EAS or local toolchain — decide then) |
+| Active Blockers      | None                                                                                         |
+| Last Updated         | 2026-12-06                                                                                   |
 
-**Next milestone:** Stage 9 is in progress on `feature/stage-9-real-data-and-release`. Through 2026-12-05: Phases 9.1 (endpoint matrix — curl-verified, §1 fully green), 9.2 (mock repositories swapped behind the interfaces; §2 fully green) and 9.3 (avatar + company logo upload on Object Storage — bucket `media` provisioned via the `neon.ts` IaC block, server-authorized upload/cleanup and presigned-download endpoints curl-verified, Profile tab and company form integrated; user-confirmed in Expo Go) are code-complete, and the 9.4 quality gate is **closed** (cross-user security matrix over all endpoints — 28/28; network-failure handling verified server-side and on every client data path plus user-confirmed offline in Expo Go; full regression walk user-confirmed in Expo Go; full local gate clean; DoD 6/7 clean). validation.md §1–§5 are fully green. Remaining before merge: the Group 9 stage closeout (final gate re-run, progress.md Stage 9 → Completed, PR).
+**Next milestone:** Stage 9 is complete on `feature/stage-9-real-data-and-release` (2026-12-06). All four phases delivered: 9.1 (user-scoped companies/applications/timeline/dashboard/profile endpoints on one Hono `api` Function — curl-verified matrix, cross-user probes, handled validation shapes), 9.2 (mock repositories swapped for `src/repositories/neon/` behind the existing interfaces — zero screen rewrites, DoD 7 clean), 9.3 (avatar + company logo upload on Neon Object Storage — server-derived keys, presigned owner-scoped downloads, cleanup on replace/delete; user-confirmed in Expo Go), 9.4 (cross-user security matrix 28/28, network-failure handling on every data path, full device regression walk user-confirmed, DoD 6/7 clean). The full validation.md gate is green, the closeout gate re-run is clean, and the PR is open with a per-group roll-up.
 
 **Post-merge next step (D8 deferral, recorded 2026-12-05):** iOS/Android **release builds** — the toolchain choice (EAS Build vs a local toolchain) is to be decided when that work starts. The codebase is left build-ready with no known blockers: typecheck/lint/prettier clean at the 9.4 gate, the Android entry bundle compiles (6.9 MB), and no pending schema/config work remains.

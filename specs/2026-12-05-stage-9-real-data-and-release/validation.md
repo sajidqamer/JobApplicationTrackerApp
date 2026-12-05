@@ -62,6 +62,6 @@
 
 ## 6. Merge readiness
 
-- [ ] All boxes above checked with evidence recorded in `specs/progress.md`.
-- [ ] `specs/progress.md` updated: Stage 9 row + §5 tracker + §6 closeout entry + §7 decisions + §11 summary.
-- [ ] PR opened with a per-group roll-up; merge only after this file is fully green.
+- [x] All boxes above checked with evidence recorded in `specs/progress.md`. _(closeout 2026-12-06 — §1–§5 evidence recorded at each owning group; closeout gate re-run clean)_
+- [x] `specs/progress.md` updated: Stage 9 row + §5 tracker + §6 closeout entry + §7 decisions + §11 summary. _(closeout 2026-12-06 — Stage 9 → Completed, §1/§4 tables, §5 tracker, 9.x §6 entry, §11 summary; decisions were recorded during Groups 2–7, none new at closeout)_
+- [ ] PR opened with a per-group roll-up; merge only after this file is fully green. _(PR opened 2026-12-06; merge is the user's call — the gate is green)_
