@@ -333,6 +333,13 @@ Append a new entry whenever a phase is completed.
 - **Profile tab: "Edit Profile Picture" moved behind a 3-dots menu** (user request): a `MoreVertical` icon button on the profile card's top-right opens the app's `BottomSheet` with Add/Change Photo and Remove Photo (shown when an avatar exists) — the direct buttons are gone. The sheet stays open with a spinner until the action resolves and closes on success (the status-sheet idiom), surfacing failures inside the sheet; the hooks now return success booleans to support that.
 - **Company form: logo slot left-aligned** (user request): the Choose Logo button now stacks below the preview (flush-left with the other form elements) instead of sitting beside the logo in a row.
 
+**Follow-up 2 (2026-12-05, second device QA + user requests):**
+
+- **Image flash on focus refetch fixed** (user report: avatar/logo renders, flashes, renders again on the Profile and Companies screens): every fetch minted a fresh presigned URL (new signature → RN `Image` reloads the source). `presignImageUrl` now signs with an hour-floored date and a 24 h TTL — every presign of the same key within the hour window yields a byte-identical URL, so the client's image cache absorbs the focus refetches (curl-verified: consecutive `/profile` reads return identical URLs; worst-case remaining validity 23 h, still credential-free). Redeployed to `development` (root `.env.local` folded back, D3).
+- **Home dashboard avatar** (user request): the header Avatar renders the real `profile.avatarUrl` — the dashboard hook already loads the profile; initials remain the fallback.
+- **Logo slot spacing** (user request): the empty placeholder box no longer renders before anything is picked (the Choose Logo button sits flush at the top of the form) and the preview/button gap tightens to `space.xs`.
+- **Dummy logos seeded for all dev-branch companies** (user request, 2026-12-05): a one-off script (temp dir, not committed) uploaded a flat-color letter-mark PNG per company (`logos/<userId>/<companyId>/<uuid>.png`, the API's key convention) and set `companies.logo_key` — 18 companies across all three dev accounts (same dummy style the user confirmed keeping; nothing production touched, D5). Every seeded logo presigns and renders (sample verified 200 `image/png`); the Companies grid, company detail, and application cards now exercise real logo rendering in QA.
+
 #### 9.x — User-requested UX pass on the swapped app (during Group 6 device QA feedback)
 
 **What Was Done** (commit `91497b3`, all per the user's 2026-12-05 message — these are sanctioned screen/component changes):
