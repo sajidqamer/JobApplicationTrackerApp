@@ -5,8 +5,8 @@
  * and its zero state only serve the dashboard, so it does not qualify as a
  * shared Stage 2 inventory component. Bars are applications-per-day from
  * `useActivitySeries` (which wraps the Group 1 `buildActivitySeries`); the
- * Week/Month toggle is light pill chips (user request, 2026-12-05: no
- * solid purple fill in this card — light pastels throughout).
+ * Week/Month toggle is light pill chips (user request, 2026-12-05: chips
+ * stay light; bars use the lighter-purple linear gradient).
  * All colors/typography come from `@/theme` — token-only styling.
  */
 import { Pressable, View, StyleSheet, Text, type LayoutChangeEvent } from "react-native";
@@ -48,9 +48,10 @@ function dayNumberOf(dateKey: string): string {
 }
 
 /**
- * Bucket → gifted-charts bar. Filled bars use the soft applied-green
- * pastel (user request: light colors instead of the purple accent here);
- * zero days stay hollow so filled bars read against the white card.
+ * Bucket → gifted-charts bar (user request, 2026-12-05: purple bars with a
+ * lighter-purple linear gradient — `gradientStart` at the top fading into
+ * `primary.default`; zero days get the faint lavender stub so the axis
+ * reads continuously).
  */
 function toBar(
   bucket: ActivityBucket,
@@ -66,8 +67,9 @@ function toBar(
   return {
     value: bucket.count,
     label: toAxisLabel(bucket.date, period),
-    frontColor: filled ? colors.status.applied.bg : "transparent",
-    showGradient: false,
+    frontColor: filled ? colors.primary.default : colors.primary.light,
+    showGradient: filled,
+    gradientColor: colors.primary.gradientStart,
   };
 }
 

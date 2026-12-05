@@ -11,6 +11,7 @@
  */
 import { useState } from "react";
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   Calendar,
@@ -100,6 +101,9 @@ export default function ApplicationDetailScreen() {
       <Screen>
         <ScreenHeader title="Application" />
         <View style={styles.stack}>
+          <View style={styles.loadingRow}>
+            <ActivityIndicator size="small" color={colors.primary.default} />
+          </View>
           <Skeleton height={72} rounded={16} />
           <Skeleton height={180} rounded={16} />
           <Skeleton height={20} rounded={8} style={styles.skeletonHeading} />
@@ -432,6 +436,10 @@ const styles = StyleSheet.create({
   },
   skeletonHeading: {
     width: "40%",
+  },
+  loadingRow: {
+    alignItems: "center",
+    paddingVertical: space.xs,
   },
   gap: {
     gap: space.sm,

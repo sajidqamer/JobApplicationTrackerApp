@@ -12,7 +12,7 @@
  * the count and keeps the company — the result is rendered, never caught.
  */
 import { useState } from "react";
-import { Linking, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Linking, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   Briefcase,
@@ -87,6 +87,9 @@ export default function CompanyDetailScreen() {
       <Screen>
         <ScreenHeader title="Company" />
         <View style={styles.stack}>
+          <View style={styles.loadingRow}>
+            <ActivityIndicator size="small" color={colors.primary.default} />
+          </View>
           <Skeleton height={72} rounded={16} />
           <Skeleton height={90} rounded={16} />
           <Skeleton height={20} rounded={8} style={styles.skeletonHeading} />
@@ -364,6 +367,10 @@ const styles = StyleSheet.create({
   },
   skeletonHeading: {
     width: "40%",
+  },
+  loadingRow: {
+    alignItems: "center",
+    paddingVertical: space.xs,
   },
   gap: {
     gap: space.sm,

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Building2, Plus, SearchX } from "lucide-react-native";
 
@@ -62,13 +62,19 @@ export default function CompaniesScreen() {
             }}
           />
         ) : loading ? (
-          // Loading state: grid-shaped skeletons matching the two-column rhythm.
-          <View style={styles.grid}>
-            {Array.from({ length: 4 }, (_, index) => (
-              <View key={index} style={styles.cell}>
-                <Skeleton height={148} rounded={16} />
-              </View>
-            ))}
+          // Loading state: a live spinner plus grid-shaped skeletons matching
+          // the two-column rhythm.
+          <View style={styles.stack}>
+            <View style={styles.loadingRow}>
+              <ActivityIndicator size="small" color={colors.primary.default} />
+            </View>
+            <View style={styles.grid}>
+              {Array.from({ length: 4 }, (_, index) => (
+                <View key={index} style={styles.cell}>
+                  <Skeleton height={148} rounded={16} />
+                </View>
+              ))}
+            </View>
           </View>
         ) : summaries.length === 0 ? (
           emptyVariant === "no_companies" ? (
@@ -107,6 +113,10 @@ export default function CompaniesScreen() {
 const styles = StyleSheet.create({
   stack: {
     gap: space.md,
+  },
+  loadingRow: {
+    alignItems: "center",
+    paddingVertical: space.xs,
   },
   // Two cards per row, each cell exactly half the row: horizontal spacing
   // comes from the cell padding (a `gap` would overflow the 50/50 line and

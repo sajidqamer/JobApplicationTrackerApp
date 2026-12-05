@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Inbox, Plus, SearchX } from "lucide-react-native";
 
@@ -112,8 +112,13 @@ export default function ApplicationsScreen() {
             }}
           />
         ) : loading ? (
-          // Loading state: list-shaped skeletons matching the card rhythm.
+          // Loading state: a live spinner plus list-shaped skeletons matching
+          // the card rhythm (the skeleton blocks alone read as inert on a
+          // slow network).
           <View style={styles.stack}>
+            <View style={styles.loadingRow}>
+              <ActivityIndicator size="small" color={colors.primary.default} />
+            </View>
             <Skeleton height={112} rounded={16} />
             <Skeleton height={112} rounded={16} />
             <Skeleton height={112} rounded={16} />
@@ -162,6 +167,10 @@ export default function ApplicationsScreen() {
 const styles = StyleSheet.create({
   stack: {
     gap: space.md,
+  },
+  loadingRow: {
+    alignItems: "center",
+    paddingVertical: space.xs,
   },
   count: {
     ...typography.caption,

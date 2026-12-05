@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Briefcase, Calendar, Inbox, Plus, Send, Trophy } from "lucide-react-native";
 
@@ -112,10 +112,13 @@ export default function HomeScreen() {
             }}
           />
         ) : loading ? (
-          // Loading state: skeleton placeholders for the metric grid, the
-          // activity chart card, and the recent list while the initial read
-          // resolves.
+          // Loading state: a live spinner plus skeleton placeholders for the
+          // metric grid, the activity chart card, and the recent list while
+          // the initial read resolves.
           <View style={styles.stack}>
+            <View style={styles.loadingRow}>
+              <ActivityIndicator size="small" color={colors.primary.default} />
+            </View>
             <View style={styles.metricRow}>
               <Skeleton height={96} rounded={16} style={styles.metricCell} />
               <Skeleton height={96} rounded={16} style={styles.metricCell} />
@@ -212,6 +215,10 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   stack: {
     gap: space.xl,
+  },
+  loadingRow: {
+    alignItems: "center",
+    paddingVertical: space.xs,
   },
   headerRow: {
     flexDirection: "row",
