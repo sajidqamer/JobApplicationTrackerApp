@@ -23,7 +23,7 @@ import { useFocusEffect } from "expo-router";
 
 import { summarizeCompanies, type CompanySummary } from "@/domain/company";
 import type { ApplicationRepository, CompanyRepository } from "@/repositories/interfaces";
-import { mockApplicationRepository, mockCompanyRepository } from "@/repositories/mock";
+import { neonApplicationRepository, neonCompanyRepository } from "@/repositories/neon";
 
 /** Why the list is empty — drives the Phase 7.4 empty-state branch. */
 export type CompaniesEmptyVariant = "no_companies" | "no_results";
@@ -47,8 +47,8 @@ export interface CompaniesList {
 }
 
 export function useCompaniesList(
-  companyRepository: CompanyRepository = mockCompanyRepository,
-  applicationRepository: ApplicationRepository = mockApplicationRepository,
+  companyRepository: CompanyRepository = neonCompanyRepository,
+  applicationRepository: ApplicationRepository = neonApplicationRepository,
 ): CompaniesList {
   const [search, setSearch] = useState("");
   const [summaries, setSummaries] = useState<CompanySummary[]>([]);

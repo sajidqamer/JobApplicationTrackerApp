@@ -15,6 +15,13 @@
       "when": 1796404756633,
       "tag": "0001_rare_sumo",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796496324335,
+      "tag": "0002_profile-preferences",
+      "breakpoints": true
     }
   ]
 }

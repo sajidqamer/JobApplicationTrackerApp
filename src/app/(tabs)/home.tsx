@@ -1,6 +1,6 @@
-import { StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Bell, Briefcase, Calendar, Inbox, Plus, Send, Trophy } from "lucide-react-native";
+import { Briefcase, Calendar, Inbox, Plus, Send, Trophy } from "lucide-react-native";
 
 import { Screen } from "@/components/layout";
 import {
@@ -9,6 +9,7 @@ import {
   Button,
   EmptyState,
   ErrorState,
+  Logo,
   MetricCard,
   SectionHeading,
   Skeleton,
@@ -17,10 +18,12 @@ import {
   EMPLOYMENT_TYPE_LABELS,
   WORK_TYPE_LABELS,
   formatDate,
+  formatSalary,
   initialsOf,
 } from "@/domain/application";
 import { firstNameOf, getGreeting } from "@/domain/dashboard";
 import { useSession } from "@/features/auth";
+import { useProfile } from "@/features/profile";
 import { ActivityChart, useDashboardData } from "@/features/dashboard";
 import { colors, space, typography } from "@/theme";
 import type { Application } from "@/types";
@@ -32,20 +35,35 @@ const NOW = new Date();
 function RecentApplicationRow({
   application,
   companyName,
+  companyLogoUrl,
+  dateFormat,
   onPress,
 }: {
   application: Application;
   companyName: string;
+  companyLogoUrl?: string;
+  dateFormat?: string;
   onPress: () => void;
 }) {
   return (
     <ApplicationCard
-      logo={<Text style={styles.logoText}>{initialsOf(companyName)}</Text>}
+      logo={
+        companyLogoUrl ? (
+          <Logo source={companyLogoUrl} letter={initialsOf(companyName)} />
+        ) : (
+          <Text style={styles.logoText}>{initialsOf(companyName)}</Text>
+        )
+      }
       jobTitle={application.jobTitle}
       company={companyName}
       workType={WORK_TYPE_LABELS[application.workType]}
       employmentType={EMPLOYMENT_TYPE_LABELS[application.employmentType]}
-      appliedAt={formatDate(application.appliedAt)}
+      appliedAt={formatDate(application.appliedAt, dateFormat)}
+      salary={formatSalary(
+        application.salaryMin,
+        application.salaryMax,
+        application.salaryCurrency,
+      )}
       status={application.status}
       onPress={onPress}
     />
@@ -56,6 +74,11 @@ function RecentApplicationRow({
 export default function HomeScreen() {
   const router = useRouter();
   const { session } = useSession();
+  // The date format comes from the profile context (the Profile tab's
+  // working Date Format setting); the dashboard's own profile read still
+  // serves the avatar.
+  const { profile: profileForDates } = useProfile();
+  const dateFormat = profileForDates?.dateFormat;
   const {
     applications,
     metrics,
@@ -71,7 +94,9 @@ export default function HomeScreen() {
   // real session (Phase 8.3), with the profile fixture as backup while
   // screens still read mock repositories (D1).
   const greeting = getGreeting(NOW);
-  const sessionName = session?.name ?? profile?.fullName ?? "";
+  // The profile's display name is the source of truth (the Profile tab can
+  // edit it); the session name is the fallback while the read resolves.
+  const sessionName = profile?.fullName ?? session?.name ?? "";
   const avatarInitials =
     firstNameOf(profile?.fullName ?? sessionName).slice(0, 1) ||
     firstNameOf(sessionName).slice(0, 1);
@@ -82,7 +107,9 @@ export default function HomeScreen() {
   return (
     <Screen scrollable>
       <View style={styles.stack}>
-        {/* Header row: greeting + avatar, decorative bell (D7 / requirements §2). */}
+        {/* Header row: greeting + avatar. The decorative bell was removed
+          (user request, 2026-12-05): notifications are not part of the
+          current scope, so the slot shows only the avatar. */}
         <View style={styles.headerRow}>
           <View style={styles.headerText}>
             <Text style={styles.greeting}>
@@ -90,8 +117,9 @@ export default function HomeScreen() {
             </Text>
           </View>
           <View style={styles.headerActions}>
-            <Button variant="iconButton" icon={Bell} />
-            <Avatar initials={avatarInitials} />
+            {/* Phase 9.3: the real avatar (presigned URL from the profile
+              read the dashboard hook already performs); initials fallback. */}
+            <Avatar source={profile?.avatarUrl} initials={avatarInitials} />
           </View>
         </View>
 
@@ -105,10 +133,13 @@ export default function HomeScreen() {
             }}
           />
         ) : loading ? (
-          // Loading state: skeleton placeholders for the metric grid, the
-          // activity chart card, and the recent list while the initial read
-          // resolves.
+          // Loading state: a live spinner plus skeleton placeholders for the
+          // metric grid, the activity chart card, and the recent list while
+          // the initial read resolves.
           <View style={styles.stack}>
+            <View style={styles.loadingRow}>
+              <ActivityIndicator size="small" color={colors.primary.default} />
+            </View>
             <View style={styles.metricRow}>
               <Skeleton height={96} rounded={16} style={styles.metricCell} />
               <Skeleton height={96} rounded={16} style={styles.metricCell} />
@@ -180,6 +211,8 @@ export default function HomeScreen() {
                       key={application.id}
                       application={application}
                       companyName={companiesById[application.companyId]?.name ?? "Unknown company"}
+                      companyLogoUrl={companiesById[application.companyId]?.logoUrl}
+                      dateFormat={dateFormat}
                       onPress={() => navigateToDetail(application)}
                     />
                   ))}
@@ -205,6 +238,10 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   stack: {
     gap: space.xl,
+  },
+  loadingRow: {
+    alignItems: "center",
+    paddingVertical: space.xs,
   },
   headerRow: {
     flexDirection: "row",

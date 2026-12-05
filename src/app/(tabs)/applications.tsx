@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Inbox, Plus, SearchX } from "lucide-react-native";
 
@@ -8,6 +8,7 @@ import {
   EmptyState,
   ErrorState,
   FilterChips,
+  Logo,
   SearchInput,
   Skeleton,
 } from "@/components/ui";
@@ -17,9 +18,11 @@ import {
   STATUS_FILTER_OPTIONS,
   WORK_TYPE_LABELS,
   formatDate,
+  formatSalary,
   initialsOf,
 } from "@/domain/application";
 import { useApplicationsList } from "@/features/applications";
+import { useProfile } from "@/features/profile";
 import { colors, space, typography } from "@/theme";
 import type { Application, ApplicationSortOrder, ApplicationStatusFilter } from "@/types";
 
@@ -27,20 +30,35 @@ import type { Application, ApplicationSortOrder, ApplicationStatusFilter } from 
 function ApplicationRow({
   application,
   companyName,
+  companyLogoUrl,
+  dateFormat,
   onPress,
 }: {
   application: Application;
   companyName: string;
+  companyLogoUrl?: string;
+  dateFormat?: string;
   onPress: () => void;
 }) {
   return (
     <ApplicationCard
-      logo={<Text style={styles.logoText}>{initialsOf(companyName)}</Text>}
+      logo={
+        companyLogoUrl ? (
+          <Logo source={companyLogoUrl} letter={initialsOf(companyName)} />
+        ) : (
+          <Text style={styles.logoText}>{initialsOf(companyName)}</Text>
+        )
+      }
       jobTitle={application.jobTitle}
       company={companyName}
       workType={WORK_TYPE_LABELS[application.workType]}
       employmentType={EMPLOYMENT_TYPE_LABELS[application.employmentType]}
-      appliedAt={formatDate(application.appliedAt)}
+      appliedAt={formatDate(application.appliedAt, dateFormat)}
+      salary={formatSalary(
+        application.salaryMin,
+        application.salaryMax,
+        application.salaryCurrency,
+      )}
       status={application.status}
       onPress={onPress}
     />
@@ -50,6 +68,8 @@ function ApplicationRow({
 /** Applications list — Stage 7, roadmap Phase 7.1 (plan Group 2). */
 export default function ApplicationsScreen() {
   const router = useRouter();
+  const { profile } = useProfile();
+  const dateFormat = profile?.dateFormat;
   const {
     applications,
     totalCount,
@@ -106,8 +126,13 @@ export default function ApplicationsScreen() {
             }}
           />
         ) : loading ? (
-          // Loading state: list-shaped skeletons matching the card rhythm.
+          // Loading state: a live spinner plus list-shaped skeletons matching
+          // the card rhythm (the skeleton blocks alone read as inert on a
+          // slow network).
           <View style={styles.stack}>
+            <View style={styles.loadingRow}>
+              <ActivityIndicator size="small" color={colors.primary.default} />
+            </View>
             <Skeleton height={112} rounded={16} />
             <Skeleton height={112} rounded={16} />
             <Skeleton height={112} rounded={16} />
@@ -140,9 +165,11 @@ export default function ApplicationsScreen() {
               <ApplicationRow
                 key={application.id}
                 application={application}
-                // companyId → name via repository-read companies (never mock
-                // data imports — D1).
+                // companyId → name/logo via repository-read companies (never
+                // mock data imports — D1).
                 companyName={companiesById[application.companyId]?.name ?? "Unknown company"}
+                companyLogoUrl={companiesById[application.companyId]?.logoUrl}
+                dateFormat={dateFormat}
                 onPress={() => navigateToDetail(application)}
               />
             ))}
@@ -156,6 +183,10 @@ export default function ApplicationsScreen() {
 const styles = StyleSheet.create({
   stack: {
     gap: space.md,
+  },
+  loadingRow: {
+    alignItems: "center",
+    paddingVertical: space.xs,
   },
   count: {
     ...typography.caption,

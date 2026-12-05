@@ -23,6 +23,8 @@ export type ApplicationCardProps = {
   employmentType: string;
   /** Formatted application date, e.g. "Sep 15, 2025". */
   appliedAt: string;
+  /** Formatted salary, appended to the meta line when the record has one. */
+  salary?: string;
   status: ApplicationStatus;
   onPress?: () => void;
 };
@@ -34,6 +36,7 @@ export function ApplicationCard({
   workType,
   employmentType,
   appliedAt,
+  salary,
   status,
   onPress,
 }: ApplicationCardProps) {
@@ -46,6 +49,7 @@ export function ApplicationCard({
           <Text style={styles.company}>{company}</Text>
           <Text style={styles.meta}>
             {workType} · {employmentType}
+            {salary ? ` · ${salary}` : ""}
           </Text>
           <Text style={styles.date}>{appliedAt}</Text>
         </View>

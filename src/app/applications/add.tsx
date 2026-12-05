@@ -32,6 +32,7 @@ import {
 import { useAddApplication } from "@/features/applications/use-add-application";
 import { DatePickerSheet } from "@/features/applications/date-picker-sheet";
 import { CompanySelectSheet } from "@/features/applications/company-select-sheet";
+import { useProfile } from "@/features/profile";
 import { colors, space, typography } from "@/theme";
 import type { ApplicationStatus, Company } from "@/types";
 
@@ -55,6 +56,7 @@ const todayIso = () => new Date().toISOString();
 
 export default function AddApplicationScreen() {
   const router = useRouter();
+  const { profile } = useProfile();
   const { companies, companiesLoading, creating, createError, createApplication, quickAddCompany } =
     useAddApplication();
 
@@ -77,7 +79,12 @@ export default function AddApplicationScreen() {
       employmentType: "full_time",
       jobUrl: "",
       appliedAt: todayIso(),
-      status: "applied",
+      // The Profile tab's Default Status preference preselects this
+      // (Stage 9 UI pass); "applied" while the profile read is in flight.
+      status: profile?.defaultStatus ?? "applied",
+      salaryMin: "",
+      salaryMax: "",
+      salaryCurrency: "",
       notes: "",
     },
   });
@@ -100,6 +107,9 @@ export default function AddApplicationScreen() {
       jobUrl: values.jobUrl?.trim() || undefined,
       appliedAt: new Date(values.appliedAt).toISOString(),
       status: values.status,
+      salaryMin: values.salaryMin ? Number(values.salaryMin) : undefined,
+      salaryMax: values.salaryMax ? Number(values.salaryMax) : undefined,
+      salaryCurrency: values.salaryCurrency?.trim() || undefined,
       notes: values.notes?.trim() || undefined,
     });
     if (ok) {
@@ -211,11 +221,60 @@ export default function AddApplicationScreen() {
           )}
         />
 
+        {/* Salary capture (user request, 2026-12-05): optional min/max +
+          currency, mirrored against the table's CHECK by the schema. */}
+        <Controller
+          control={control}
+          name="salaryMin"
+          render={({ field, fieldState }) => (
+            <TextField
+              label="Salary Min (optional)"
+              placeholder="e.g. 85000"
+              keyboardType="numeric"
+              value={field.value ?? ""}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="salaryMax"
+          render={({ field, fieldState }) => (
+            <TextField
+              label="Salary Max (optional)"
+              placeholder="e.g. 110000"
+              keyboardType="numeric"
+              value={field.value ?? ""}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="salaryCurrency"
+          render={({ field }) => (
+            <TextField
+              label="Currency (optional)"
+              placeholder="e.g. PKR"
+              autoCapitalize="characters"
+              value={field.value ?? ""}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+            />
+          )}
+        />
+
         {/* Application date — opens the native date dialog (probe-verified). */}
         <View style={styles.gap}>
           <DateInput
             label="Application Date"
-            value={appliedAt ? formatDate(appliedAt) : undefined}
+            value={appliedAt ? formatDate(appliedAt, profile?.dateFormat) : undefined}
             onPress={() => {
               setDateSheetOpen(true);
             }}

@@ -18,4 +18,4 @@ export type {
 } from "./application";
 export type { Company, CreateCompanyInput, UpdateCompanyInput } from "./company";
 export type { ApplicationEvent, CreateApplicationEventInput } from "./application-event";
-export type { UserProfile } from "./profile";
+export type { UserProfile, UpdateProfileInput } from "./profile";

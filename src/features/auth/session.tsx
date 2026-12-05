@@ -37,6 +37,13 @@ interface SessionContextValue {
   signIn: (input: { email: string; password: string }) => Promise<AuthResult>;
   /** Email/password registration; signs the new user in on success. */
   signUp: (input: { name: string; email: string; password: string }) => Promise<AuthResult>;
+  /**
+   * Change the signed-in user's password (Stage 9 UI pass, Profile tab).
+   * Better Auth core `/change_password`: the current password is verified
+   * server-side and a fresh session is issued on success (the client
+   * swaps its stored cookie transparently).
+   */
+  changePassword: (input: { currentPassword: string; newPassword: string }) => Promise<AuthResult>;
   signOut: () => Promise<void>;
 }
 
@@ -48,6 +55,9 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   USER_ALREADY_EXISTS: "An account with this email already exists",
   PASSWORD_TOO_SHORT: "Password must be at least 8 characters",
   USER_NOT_FOUND: "Invalid email or password",
+  // Change-password failures (Stage 9 UI pass): the current password is
+  // re-verified server-side, so a typo there is a handled case.
+  INVALID_PASSWORD: "Your current password is incorrect.",
 };
 
 /** Fetch-level failure (network down, DNS, TLS) — no HTTP response arrived. */
@@ -128,9 +138,27 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await authClient.signOut();
   }, []);
 
+  const changePassword = useCallback(
+    async ({
+      currentPassword,
+      newPassword,
+    }: {
+      currentPassword: string;
+      newPassword: string;
+    }): Promise<AuthResult> => {
+      try {
+        const { error } = await authClient.changePassword({ currentPassword, newPassword });
+        return toAuthResult(error);
+      } catch {
+        return { ok: false, message: NETWORK_DOWN };
+      }
+    },
+    [],
+  );
+
   const value = useMemo(
-    () => ({ session, sessionPending: isPending, signIn, signUp, signOut }),
-    [session, isPending, signIn, signUp, signOut],
+    () => ({ session, sessionPending: isPending, signIn, signUp, changePassword, signOut }),
+    [session, isPending, signIn, signUp, changePassword, signOut],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

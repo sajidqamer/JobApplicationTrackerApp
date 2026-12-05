@@ -16,7 +16,8 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 
 import type { ApplicationRepository, CompanyRepository } from "@/repositories/interfaces";
-import { mockApplicationRepository, mockCompanyRepository } from "@/repositories/mock";
+import { neonApplicationRepository, neonCompanyRepository } from "@/repositories/neon";
+import { useProfile } from "@/features/profile";
 import type { Application, ApplicationSortOrder, ApplicationStatusFilter, Company } from "@/types";
 
 /** Why the list is empty — drives the Phase 7.4 empty-state branch. */
@@ -71,12 +72,19 @@ export interface ApplicationsList {
 }
 
 export function useApplicationsList(
-  applicationRepository: ApplicationRepository = mockApplicationRepository,
-  companyRepository: CompanyRepository = mockCompanyRepository,
+  applicationRepository: ApplicationRepository = neonApplicationRepository,
+  companyRepository: CompanyRepository = neonCompanyRepository,
 ): ApplicationsList {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<ApplicationStatusFilter>("all");
-  const [sort, setSort] = useState<ApplicationSortOrder>("most_recent");
+  // The initial sort comes from the profile's Default Sort preference
+  // (Stage 9 UI pass); the chips still override it per visit. The read is
+  // usually already done (the provider loads at app start), so the
+  // lazy initializer sees it.
+  const { profile } = useProfile();
+  const [sort, setSort] = useState<ApplicationSortOrder>(
+    () => profile?.defaultSort ?? "most_recent",
+  );
   const [applications, setApplications] = useState<Application[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [companies, setCompanies] = useState<Company[]>([]);

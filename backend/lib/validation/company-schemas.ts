@@ -20,6 +20,16 @@ export const createCompanySchema = z.object({
 
 export type CreateCompanyRequest = z.infer<typeof createCompanySchema>;
 
+/**
+ * GET /companies query — the repository's `search(query)` read served
+ * server-side (case-insensitive name match; omitted/empty disables it).
+ */
+export const companyListQuerySchema = z.object({
+  query: z.string().optional(),
+});
+
+export type CompanyListQuery = z.infer<typeof companyListQuerySchema>;
+
 /** Partial update — every create field optional (repository update input). */
 export const updateCompanySchema = createCompanySchema.partial();
 

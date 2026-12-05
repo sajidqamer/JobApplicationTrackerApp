@@ -13,7 +13,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Building2, Plus } from "lucide-react-native";
 
 import { companyFormSchema, type CompanyFormValues } from "@/features/companies/schemas";
-import { BottomSheet, Button, SearchInput, TextField } from "@/components/ui";
+import { BottomSheet, Button, Logo, SearchInput, TextField } from "@/components/ui";
 import { initialsOf } from "@/domain/application";
 import { colors, radii, space, typography } from "@/theme";
 import type { Company } from "@/types";
@@ -91,8 +91,13 @@ export function CompanySelectSheet({
               }}
               style={[styles.row, selected && styles.rowSelected]}
             >
+              {/* Phase 9.3: the company's real logo when present. */}
               <View style={styles.logo}>
-                <Text style={styles.logoText}>{initialsOf(company.name)}</Text>
+                {company.logoUrl ? (
+                  <Logo source={company.logoUrl} letter={initialsOf(company.name)} size={36} />
+                ) : (
+                  <Text style={styles.logoText}>{initialsOf(company.name)}</Text>
+                )}
               </View>
               <Text style={styles.rowLabel} numberOfLines={1}>
                 {company.name}

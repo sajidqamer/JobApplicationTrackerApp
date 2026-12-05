@@ -10,4 +10,5 @@ export * from "./application-schemas";
 export * from "./common";
 export * from "./company-schemas";
 export * from "./event-schemas";
+export * from "./image-schemas";
 export * from "./profile-schemas";

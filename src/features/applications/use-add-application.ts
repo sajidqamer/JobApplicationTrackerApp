@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import type { ApplicationRepository, CompanyRepository } from "@/repositories/interfaces";
-import { mockApplicationRepository, mockCompanyRepository } from "@/repositories/mock";
+import { neonApplicationRepository, neonCompanyRepository } from "@/repositories/neon";
 import type { Company, CreateApplicationInput } from "@/types";
 
 export interface UseAddApplication {
@@ -31,8 +31,8 @@ export interface UseAddApplication {
 }
 
 export function useAddApplication(
-  applicationRepository: ApplicationRepository = mockApplicationRepository,
-  companyRepository: CompanyRepository = mockCompanyRepository,
+  applicationRepository: ApplicationRepository = neonApplicationRepository,
+  companyRepository: CompanyRepository = neonCompanyRepository,
 ): UseAddApplication {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [companiesLoading, setCompaniesLoading] = useState(true);

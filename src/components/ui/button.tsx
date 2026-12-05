@@ -63,13 +63,19 @@ const variantStyles = StyleSheet.create({
   iconButton: {
     backgroundColor: colors.primary.default,
     borderRadius: radii.full,
+    // Square, so `radii.full` renders a circle — the base's button-height
+    // minHeight would otherwise win and stretch it into a capsule.
     width: controlHeight.iconButton,
+    height: controlHeight.iconButton,
+    minHeight: controlHeight.iconButton,
   },
   /** Borderless icon button (no fill): the icon itself carries the color. */
   iconGhost: {
     backgroundColor: "transparent",
     borderRadius: radii.full,
     width: controlHeight.iconButton,
+    height: controlHeight.iconButton,
+    minHeight: controlHeight.iconButton,
   },
 });
 
