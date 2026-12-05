@@ -279,15 +279,15 @@ The AI coding agent must follow these rules throughout development:
 
 Use this section to identify the exact phase currently being implemented.
 
-| Field             | Value                                                                              |
-| ----------------- | ---------------------------------------------------------------------------------- |
-| Current Stage     | Stage 9 — Real Data and Release (Part B)                                           |
-| Current Phase     | Phase 9.3 — Avatar + company logo upload (plan Group 7)                            |
-| Phase Objective   | Neon Object Storage: server-authorized avatar/logo upload, download, cleanup       |
-| Phase Status      | Code complete + curl-verified (2026-12-05); on-device upload QA in Expo Go pending |
-| Started Date      | 2026-12-05                                                                         |
-| Target Completion | —                                                                                  |
-| Completed Date    | —                                                                                  |
+| Field             | Value                                                                           |
+| ----------------- | ------------------------------------------------------------------------------- |
+| Current Stage     | Stage 9 — Real Data and Release (Part B)                                        |
+| Current Phase     | Phase 9.4 — Quality gate (plan Group 8) — next up; Group 7 closed (see log)     |
+| Phase Objective   | Cross-user security matrix, network-failure behavior, full regression walk, DoD |
+| Phase Status      | Group 7 user-confirmed in Expo Go (2026-12-05); Phase 9.4 not started           |
+| Started Date      | —                                                                               |
+| Target Completion | —                                                                               |
+| Completed Date    | —                                                                               |
 
 ### Current Phase Tasks
 
@@ -299,7 +299,7 @@ Stage 9 (`specs/2026-12-05-stage-9-real-data-and-release/plan.md`):
 - [x] Group 4 — Phase 9.1c: Timeline, Dashboard, Profile endpoints (`feat(9.1):`).
 - [x] Group 5 — Phase 9.1 closeout checkpoint (`docs(9.1):`).
 - [ ] Group 6 — Phase 9.2: Swap mock repositories (`feat(9.2):`) — code complete + user-confirmed UX pass; §2 device walk pending.
-- [ ] Group 7 — Phase 9.3: Avatar + company logo upload (`feat(9.3):`) — code complete + curl-verified; on-device upload QA pending.
+- [x] Group 7 — Phase 9.3: Avatar + company logo upload (`feat(9.3):`) — user-confirmed in Expo Go (2026-12-05).
 - [ ] Group 8 — Phase 9.4: Quality gate (`feat(9.4):` + `docs(9.4):`).
 - [ ] Group 9 — Stage closeout (`docs(9.x):`).
 
@@ -325,7 +325,7 @@ Append a new entry whenever a phase is completed.
 
 **Files Modified:** `neon.ts`, `backend/functions/api/{helpers.ts,routes/companies.ts,routes/profile.ts}`, `src/app/(tabs)/profile.tsx`, `src/app/(tabs)/companies.tsx`, `src/app/companies/[id].tsx`, `src/app/companies/add.tsx`, `src/app/companies/edit/[id].tsx`, `src/features/companies/{company-form.tsx,use-company-form.ts}`, `package.json` (+`@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`, `expo-image-picker`)
 
-**Verification:** `npx tsc --noEmit` clean · `npx expo lint` clean · prettier clean. curl on the deployed `development` branch with two fresh accounts: avatar upload → 200 with presigned `avatarUrl`; presigned GET → 200 `image/jpeg`; re-upload replaces the object (old key deleted); `DELETE /profile/avatar` clears the key and empties the `avatars/` subtree; company logo upload/replace under `logos/<userId>/<companyId>/`, company delete removes the object (bucket listing via MCP empty); bad type → 400 `invalid_file`, 6 MB → 400 `file_too_large`, missing field → 400 `invalid_upload`, unauthenticated upload → 401; second-user probes — foreign company GET/logo POST → 404 (no existence leak), foreign data absent from the other user's list/profile responses. **On-device upload QA in Expo Go (validation.md §3 render boxes) pending the user's confirmation.**
+**Verification:** `npx tsc --noEmit` clean · `npx expo lint` clean · prettier clean. curl on the deployed `development` branch with two fresh accounts: avatar upload → 200 with presigned `avatarUrl`; presigned GET → 200 `image/jpeg`; re-upload replaces the object (old key deleted); `DELETE /profile/avatar` clears the key and empties the `avatars/` subtree; company logo upload/replace under `logos/<userId>/<companyId>/`, company delete removes the object (bucket listing via MCP empty); bad type → 400 `invalid_file`, 6 MB → 400 `file_too_large`, missing field → 400 `invalid_upload`, unauthenticated upload → 401; second-user probes — foreign company GET/logo POST → 404 (no existence leak), foreign data absent from the other user's list/profile responses. **On-device upload QA in Expo Go: user-confirmed (2026-12-05) — uploads render, the ⋮ menu works, and the follow-up rounds resolved the reported transport failure, the focus-refetch flash, and the shared-spinner nit (spinner now scoped to the tapped option).**
 
 **Follow-up (2026-12-05, first device QA + user requests):**
 
