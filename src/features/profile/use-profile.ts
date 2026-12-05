@@ -34,8 +34,9 @@ export interface UseProfile {
   error: Error | null;
   /** Re-run the read with loading state (retry path). */
   refresh: () => Promise<void>;
-  /** True while a pick/upload/remove is in flight. */
-  avatarBusy: boolean;
+  /** Which avatar action is in flight (null when idle) — the sheet's
+   * spinner shows only on the tapped option (user QA, 2026-12-05). */
+  avatarAction: "change" | "remove" | null;
   /** User-presentable failure from the last avatar action (DoD 5). */
   avatarError: string | null;
   /** Pick an image and upload it as the session user's avatar; true on success. */
@@ -50,7 +51,7 @@ export function useProfile(
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
-  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarAction, setAvatarAction] = useState<"change" | "remove" | null>(null);
   const [avatarError, setAvatarError] = useState<string | null>(null);
 
   // True once any read has completed; while false the loading state shows.
@@ -83,7 +84,7 @@ export function useProfile(
   }, [read]);
 
   const changeAvatar = useCallback(async () => {
-    setAvatarBusy(true);
+    setAvatarAction("change");
     setAvatarError(null);
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -123,12 +124,12 @@ export function useProfile(
       setAvatarError(cause instanceof Error ? cause.message : "Couldn't update the avatar.");
       return false;
     } finally {
-      setAvatarBusy(false);
+      setAvatarAction(null);
     }
   }, []);
 
   const removeAvatar = useCallback(async () => {
-    setAvatarBusy(true);
+    setAvatarAction("remove");
     setAvatarError(null);
     try {
       setProfile(await deleteAvatar());
@@ -137,9 +138,18 @@ export function useProfile(
       setAvatarError(cause instanceof Error ? cause.message : "Couldn't remove the avatar.");
       return false;
     } finally {
-      setAvatarBusy(false);
+      setAvatarAction(null);
     }
   }, []);
 
-  return { profile, loading, error, refresh, avatarBusy, avatarError, changeAvatar, removeAvatar };
+  return {
+    profile,
+    loading,
+    error,
+    refresh,
+    avatarAction,
+    avatarError,
+    changeAvatar,
+    removeAvatar,
+  };
 }

@@ -32,7 +32,7 @@ function initialsOf(name: string): string {
 
 export default function ProfileScreen() {
   const { session, signOut } = useSession();
-  const { profile, avatarBusy, avatarError, changeAvatar, removeAvatar } = useProfile();
+  const { profile, avatarAction, avatarError, changeAvatar, removeAvatar } = useProfile();
 
   const [photoMenuOpen, setPhotoMenuOpen] = useState(false);
 
@@ -87,7 +87,7 @@ export default function ProfileScreen() {
       <BottomSheet
         visible={photoMenuOpen}
         onClose={() => {
-          if (!avatarBusy) {
+          if (avatarAction === null) {
             setPhotoMenuOpen(false);
           }
         }}
@@ -100,7 +100,7 @@ export default function ProfileScreen() {
             variant="outline"
             icon={Camera}
             label={hasAvatar ? "Change Photo" : "Add Photo"}
-            loading={avatarBusy}
+            loading={avatarAction === "change"}
             onPress={() => {
               void handleChangePhoto();
             }}
@@ -110,7 +110,7 @@ export default function ProfileScreen() {
               variant="outline"
               icon={Trash2}
               label="Remove Photo"
-              loading={avatarBusy}
+              loading={avatarAction === "remove"}
               onPress={() => {
                 void handleRemovePhoto();
               }}
@@ -119,7 +119,7 @@ export default function ProfileScreen() {
           <Button
             variant="ghost"
             label="Cancel"
-            disabled={avatarBusy}
+            disabled={avatarAction !== null}
             onPress={() => {
               setPhotoMenuOpen(false);
             }}
