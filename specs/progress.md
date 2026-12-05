@@ -279,15 +279,15 @@ The AI coding agent must follow these rules throughout development:
 
 Use this section to identify the exact phase currently being implemented.
 
-| Field             | Value                                                                           |
-| ----------------- | ------------------------------------------------------------------------------- |
-| Current Stage     | Stage 9 — Real Data and Release (Part B)                                        |
-| Current Phase     | Phase 9.4 — Quality gate (plan Group 8) — next up; Group 7 closed (see log)     |
-| Phase Objective   | Cross-user security matrix, network-failure behavior, full regression walk, DoD |
-| Phase Status      | Group 7 user-confirmed in Expo Go (2026-12-05); Phase 9.4 not started           |
-| Started Date      | —                                                                               |
-| Target Completion | —                                                                               |
-| Completed Date    | —                                                                               |
+| Field             | Value                                                                                                                                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Current Stage     | Stage 9 — Real Data and Release (Part B)                                                                                                                               |
+| Current Phase     | Phase 9.4 — Quality gate (plan Group 8) — automated portion done; device QA pending the user                                                                           |
+| Phase Objective   | Cross-user security matrix, network-failure behavior, full regression walk, DoD                                                                                        |
+| Phase Status      | Cross-user matrix + network/error code paths + full local gate verified (2026-12-05); on-device regression walk + offline pass pending the user's Expo Go confirmation |
+| Started Date      | —                                                                                                                                                                      |
+| Target Completion | —                                                                                                                                                                      |
+| Completed Date    | —                                                                                                                                                                      |
 
 ### Current Phase Tasks
 
@@ -300,7 +300,7 @@ Stage 9 (`specs/2026-12-05-stage-9-real-data-and-release/plan.md`):
 - [x] Group 5 — Phase 9.1 closeout checkpoint (`docs(9.1):`).
 - [ ] Group 6 — Phase 9.2: Swap mock repositories (`feat(9.2):`) — code complete + user-confirmed UX pass; §2 device walk pending.
 - [x] Group 7 — Phase 9.3: Avatar + company logo upload (`feat(9.3):`) — user-confirmed in Expo Go (2026-12-05).
-- [ ] Group 8 — Phase 9.4: Quality gate (`feat(9.4):` + `docs(9.4):`).
+- [ ] Group 8 — Phase 9.4: Quality gate (`feat(9.4):` + `docs(9.4):`) — automated portion done (2026-12-05, see §6); on-device regression walk + offline pass pending the user.
 - [ ] Group 9 — Stage closeout (`docs(9.x):`).
 
 Side task (user request, 2026-12-05, done during Group 2): app logo generated (`design/app-logo.svg`) and wired into the launcher icons, splash screen, adaptive icon layers, and the auth screens' hero (AuthShell logo bubble replaced with the logo mark).
@@ -310,6 +310,37 @@ Side task (user request, 2026-12-05, done during Group 2): app logo generated (`
 ## 6. Phase Implementation History
 
 Append a new entry whenever a phase is completed.
+
+#### 9.4 — Quality gate: cross-user matrix, network-failure behavior, DoD (plan Group 8)
+
+**What Was Done:**
+
+- **Cross-user security matrix across all endpoints** (validation §4, curl against the deployed `development` branch with two real accounts, A = `qa93avatar` / B = `qa93opponent`, both sessions verified via `/health` first): B probed every A-owned resource — company detail/patch/delete/logo-upload on both of A's companies → 404; application detail/patch/delete/status-update/events list/events create → 404 (events create re-probed with a fully valid body — the schema runs before the ownership check, so a malformed body 400s for _any_ id, leaking nothing); application create + patch referencing A's company ids → 400 `invalid_company`; B's `/companies`, `/applications`, `/dashboard`, `/profile` payloads contain none of A's ids and serve only B's own row; A's data byte-checked unchanged after the burst (status still `applied`, company name intact, own timeline read 200); all endpoints 401 unauthenticated; handled validation shapes from B (bad status enum 400, malformed id 400 `invalid_id`).
+- Two probe corrections during the run (probe-side, no app bugs): the bad-URL company create returned 201 because I sent the wrong field (`website`) — the contract's `websiteUrl` validates identically to the app form (verified with the repo's Zod 4.6.7: `z.url()` uses the WHATWG parser, so `htp:/bad` parses — the app's own `companyFormSchema` accepts it too; no drift). The "missing initial timeline event" observation was parity-correct: the mock's `create` appends no event either. B's own-application PATCH pointing at A's company → 400 `invalid_company` (the last matrix cell). Probe rows cleaned up afterward (B's lists empty again).
+- **Network-failure behavior, code-verified on every data path**: `src/lib/api/client.ts` maps fetch-level failures (offline/DNS/TLS) to the typed `ApiError(status 0)` with the friendly `NETWORK_DOWN_MESSAGE` (the `session.tsx` idiom), 401 → the session-expired message, non-JSON bodies → status-derived message, unreadable JSON → handled error — every failure is a typed `ApiError`, never a raw throw. All nine data-path hooks catch: both lists + dashboard (error state + ErrorState/retry), application/company detail (404 → null semantics preserved), both forms (submit `.catch` + error state, the logo-upload retry path included), `updateStatus`/`delete` (catch → false → the spinner sheets/dialogs keep their retry captions), `use-profile` (read + `changeAvatar`/`removeAvatar` catches; sheet surfaces the failure). Server-side handled shapes re-verified in the matrix run above (401/400/404, no 500s).
+- **Full local gate**: `npx tsc --noEmit` clean · `npx expo lint` clean · `npx prettier --check src specs` clean · web route walk on a fresh dev server — `/`, `/sign-in`, `/sign-up`, `/home`, `/applications`, `/companies`, `/profile`, `/applications/add`, `/companies/add` all HTTP 200 · Android entry bundle compiles (HTTP 200, 6.9 MB — build-ready evidence for the D8 deferral).
+- **DoD 6**: `master...HEAD` package.json diff = 4 runtime deps (`hono` — the api Function's router, 9.1a; `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner` — Object Storage, 9.3; `expo-image-picker` — avatar/logo pick, 9.3) + 1 devDependency (`sharp` — `scripts/generate-logo-assets.js`, the committed SVG→launcher-icon/splash pipeline from the app-logo side task; verified via grep that nothing else imports it) — each justified.
+- **DoD 7**: `master...HEAD` touches no `src/app`/`src/components` file beyond this stage's recorded user-sanctioned work — the §3 avatar/logo integrations (profile tab, company form + grid + detail, application-card/logo renders, home header avatar) and the mid-stage user-requested UX pass (salary fields, spinner idioms, `ConfirmationDialog.busy`, auth-shell logo hero).
+- **Credential grep**: `git grep -E "postgresql://|neon\.tech|npg_"` over tracked files — zero code hits (spec prose only); mock-import gate green (only `src/repositories/mock/*` touches fixtures).
+- **Release-build deferral recorded** (D8): §11 updated — iOS/Android release builds (EAS or a local toolchain, to be decided then) are the explicit post-merge next step; the codebase is left build-ready (no known blockers — typecheck/lint clean, Android entry bundle compiles, no pending schema/config work).
+
+**Remaining for the user's Expo Go pass** (same device-QA pattern as Groups 6–7): the on-device regression walk of all journeys (auth, dashboard, applications, companies, profile) and the offline/airplane-mode pass on the data paths — the boxes in validation §4 that need a real device stay unchecked until then.
+
+**Files Modified:**
+
+- `specs/progress.md` (this entry, §5 tracker, §9 quality boxes, §11) · `specs/2026-12-05-stage-9-real-data-and-release/validation.md` (§4/§5 boxes with evidence)
+
+**Verification:**
+
+- TypeScript: Pass · Lint: Pass · Prettier: Pass · Cross-user matrix: 28/28 (25 first pass + 3 corrected probes) · Route walk: 9/9 HTTP 200 · Android bundle: HTTP 200
+
+**Issues / Blockers:**
+
+- None open. Device QA pending the user (walk + offline pass).
+
+**Git Commit:**
+
+- `docs(9.4):` (this commit)
 
 #### 9.3 — Avatar + company logo upload on Neon Object Storage (plan Group 7, code portion)
 
@@ -2337,13 +2368,13 @@ Update this checklist as the project progresses.
 ### Backend Quality (Part B)
 
 - [x] Authentication is securely integrated. _(verified at Stage 8 closeout — self-managed Better Auth on the auth Neon Function: server-side sessions, SecureStore persistence, origin/CORS hardening, on-device auth loop confirmed)_
-- [ ] Protected data is scoped to the authenticated user. _(ownership columns + composite FKs exist; enforcement lands with the Phase 9.1 APIs and is tested in 9.4)_
+- [x] Protected data is scoped to the authenticated user. _(verified at the 9.4 gate — cross-user matrix over all endpoints with two real accounts: foreign read/mutate/delete all 404, create/patch can't reference a foreign company, list/dashboard/profile payloads contain no foreign ids)_
 - [x] Database relationships and constraints are correct. _(verified at Stage 8 closeout — 8.2b/8.3 schema + migrations inspected via MCP: FKs, composite ownership FKs, enums, CHECKs, indexes)_
-- [ ] Server-side validation is implemented. _(Zod contracts exist (`backend/lib/validation/`); they get exercised by the Phase 9.1 endpoints)_
-- [ ] API authorization is verified. _(Phase 9.1/9.4)_
-- [ ] Mock repositories are replaced without UI rewrites. _(Phase 9.2)_
+- [x] Server-side validation is implemented. _(verified across the 9.1 endpoint matrix + the 9.4 run — Zod contracts return handled 400 shapes with field messages; no 500s)_
+- [x] API authorization is verified. _(verified at the 9.4 gate — every endpoint 401s unauthenticated and ownership-filters by the verified session; storage uploads are session-keyed, foreign company logo POST → 404)_
+- [x] Mock repositories are replaced without UI rewrites. _(Phase 9.2 — neon implementations satisfy the interfaces exactly (D2); the 7 hooks retargeted by import lines only; DoD 7 diff clean; the swapped app user-confirmed in Expo Go)_
 - [x] Secrets are not exposed in the mobile app. _(verified at Stage 8 closeout — credential grep clean over tracked files; secrets server-side in gitignored env files only; the mobile app holds no connection string or auth secret)_
-- [ ] Network and error handling are tested. _(auth screens handle offline errors (8.3); full network-failure behavior is the Phase 9.4 gate)_
+- [ ] Network and error handling are tested. _(server-side handled shapes + client typed-`ApiError` paths verified at the 9.4 gate; the on-device offline/airplane-mode pass is pending the user's Expo Go run)_
 
 ---
 
@@ -2381,14 +2412,16 @@ During Part B, preserve the UI and replace mock implementations through the repo
 
 Update this section after each stage review.
 
-| Item                 | Current Value                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| Last Completed Stage | Stage 8 — Neon Foundation and Authentication (Part B opened)                         |
-| Last Completed Phase | 9.1b — companies + applications endpoints incl. atomic `updateStatus` (plan Group 3) |
-| Current Stage        | Stage 9 — Real Data and Release (in progress)                                        |
-| Current Phase        | Phase 9.1 — Backend APIs (Group 4 next: timeline, dashboard, profile endpoints)      |
-| Next Action          | Phase 9.1c — timeline, dashboard, profile endpoints + dev-branch fixture seed        |
-| Active Blockers      | None                                                                                 |
-| Last Updated         | 2026-12-05                                                                           |
+| Item                 | Current Value                                                                                                  |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Last Completed Stage | Stage 8 — Neon Foundation and Authentication (Part B opened)                                                   |
+| Last Completed Phase | 9.3 — Avatar + company logo upload on Object Storage (plan Group 7, user-confirmed)                            |
+| Current Stage        | Stage 9 — Real Data and Release (in progress)                                                                  |
+| Current Phase        | Phase 9.4 — Quality gate (plan Group 8): automated portion done; device QA pending                             |
+| Next Action          | User's Expo Go pass — full regression walk + offline/airplane-mode data-path pass; then Group 9 stage closeout |
+| Active Blockers      | None                                                                                                           |
+| Last Updated         | 2026-12-05                                                                                                     |
 
-**Next milestone:** Stage 9 is in progress on `feature/stage-9-real-data-and-release`. Through 2026-12-05: Phases 9.1 (endpoint matrix — curl-verified, §1 fully green), 9.2 (mock repositories swapped behind the interfaces; §2 device walk pending the user's Expo Go confirmation) and 9.3 (avatar + company logo upload on Object Storage — bucket `media` provisioned via the `neon.ts` IaC block, server-authorized upload/cleanup and presigned-download endpoints curl-verified, Profile tab and company form integrated; §3 render boxes pending the user's on-device confirmation) are code-complete. Next: the user's on-device QA of the two pending groups, then the 9.4 quality gate (cross-user matrix, network-failure behavior, full regression walk) and the stage closeout — with iOS/Android release builds recorded as the explicit post-merge next step (D8).
+**Next milestone:** Stage 9 is in progress on `feature/stage-9-real-data-and-release`. Through 2026-12-05: Phases 9.1 (endpoint matrix — curl-verified, §1 fully green), 9.2 (mock repositories swapped behind the interfaces; §2 device walk pending the user's Expo Go confirmation) and 9.3 (avatar + company logo upload on Object Storage — bucket `media` provisioned via the `neon.ts` IaC block, server-authorized upload/cleanup and presigned-download endpoints curl-verified, Profile tab and company form integrated; user-confirmed in Expo Go) are code-complete, and the 9.4 quality gate's automated portion is done (cross-user security matrix over all endpoints — 28/28, network-failure handling verified server-side and on every client data path, full local gate clean, DoD 6/7 clean). Remaining before merge: the user's on-device regression walk + offline pass, then the Group 9 stage closeout.
+
+**Post-merge next step (D8 deferral, recorded 2026-12-05):** iOS/Android **release builds** — the toolchain choice (EAS Build vs a local toolchain) is to be decided when that work starts. The codebase is left build-ready with no known blockers: typecheck/lint/prettier clean at the 9.4 gate, the Android entry bundle compiles (6.9 MB), and no pending schema/config work remains.

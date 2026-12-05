@@ -45,20 +45,20 @@
 
 ## 4. Quality gate (Phase 9.4)
 
-- [ ] Cross-user security matrix: two real accounts verified against **all** endpoints (read, mutate, delete) — no cross-user access anywhere. _(Group 8)_
-- [ ] Network failure behavior: offline, slow, and interrupted connections produce handled states (typed errors, no crashes) on every data path — lists, detail, forms, status update, avatar upload, company logo upload. _(Group 8)_
-- [ ] Full regression walk of all user journeys on device (auth, dashboard, applications, companies, profile); web render + bundle checks as the §8 fallback. _(Group 8)_
-- [ ] Release-build deferral recorded: `specs/progress.md` §11 names iOS/Android release builds as the post-merge next step; no known build blockers remain in the codebase. _(Group 8)_
+- [x] Cross-user security matrix: two real accounts verified against **all** endpoints (read, mutate, delete) — no cross-user access anywhere. _(Group 8 — curl on the deployed `development` branch, A=`qa93avatar` / B=`qa93opponent`: company detail/PATCH/DELETE/logo → 404; application detail/PATCH/DELETE/status/events list/events create (valid body) → 404; create/patch referencing a foreign company → 400 `invalid_company`; B's lists/dashboard/profile contain no A ids; A's rows byte-unchanged after the burst; all endpoints 401 unauth; 28/28)_
+- [ ] Network failure behavior: offline, slow, and interrupted connections produce handled states (typed errors, no crashes) on every data path — lists, detail, forms, status update, avatar upload, company logo upload. _(Group 8 — server-side handled shapes + client typed-`ApiError` paths verified (client.ts maps offline/HTTP/unreadable to typed errors; all nine data-path hooks catch); the on-device offline/airplane-mode pass pending the user's Expo Go run)_
+- [ ] Full regression walk of all user journeys on device (auth, dashboard, applications, companies, profile); web render + bundle checks as the §8 fallback. _(Group 8 — fallback done: route walk 9/9 HTTP 200 on web render, Android entry bundle compiles 6.9 MB; device walk pending the user)_
+- [x] Release-build deferral recorded: `specs/progress.md` §11 names iOS/Android release builds as the post-merge next step; no known build blockers remain in the codebase. _(Group 8 — D8 deferral recorded with build-ready evidence: gate clean, Android entry bundle compiles)_
 
 ## 5. Project-wide quality gate
 
-- [ ] `npx tsc --noEmit` — clean. _(closeout run)_
-- [ ] `npx expo lint` — clean. _(closeout run)_
-- [ ] `npx prettier --check src specs` — clean. _(closeout run)_
-- [ ] App boots and the route walk passes: `/`, `/sign-in`, `/sign-up`, `/home`, `/applications`, `/companies`, `/profile`. _(closeout run)_
-- [ ] DoD 6 (no unnecessary dependencies): `master...HEAD` package.json diff contains only what Groups 2–7 justified, each noted in progress.md §7. _(closeout run)_
-- [ ] DoD 7 (no unrelated screens modified): `master...HEAD` diff touches no screen under `src/app/` and nothing under `src/components/` except the sanctioned Phase 9.3 avatar and company-logo upload integrations. _(closeout run)_
-- [ ] No credentials in tracked files — credential grep over the diff clean (incl. the D3 `.env.local` fold-backs). _(closeout run)_
+- [x] `npx tsc --noEmit` — clean. _(9.4 gate run, 2026-12-05)_
+- [x] `npx expo lint` — clean. _(9.4 gate run, 2026-12-05)_
+- [x] `npx prettier --check src specs` — clean. _(9.4 gate run, 2026-12-05)_
+- [x] App boots and the route walk passes: `/`, `/sign-in`, `/sign-up`, `/home`, `/applications`, `/companies`, `/profile`. _(9.4 gate run — all 7 + `/applications/add`, `/companies/add` HTTP 200 on web render; Android entry bundle compiles 6.9 MB)_
+- [x] DoD 6 (no unnecessary dependencies): `master...HEAD` package.json diff contains only what Groups 2–7 justified, each noted in progress.md §7. _(9.4 gate run — `hono` (9.1a), `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner` + `expo-image-picker` (9.3), devDependency `sharp` (`scripts/generate-logo-assets.js` icon/splash pipeline, grep-verified sole consumer)_
+- [x] DoD 7 (no unrelated screens modified): `master...HEAD` diff touches no screen under `src/app/` and nothing under `src/components/` except the sanctioned Phase 9.3 avatar and company-logo upload integrations. _(9.4 gate run — all 14 touched files are this stage's recorded user-sanctioned work: §3 avatar/logo integrations + the mid-stage user-requested UX pass (salary, spinner idioms, dialog busy prop, auth-shell logo hero); see progress.md §6)_
+- [x] No credentials in tracked files — credential grep over the diff clean (incl. the D3 `.env.local` fold-backs). _(9.4 gate run — `postgresql://|neon\.tech|npg_` zero code hits; mock-import gate green)_
 
 ## 6. Merge readiness
 
