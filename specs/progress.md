@@ -322,7 +322,7 @@ Append a new entry whenever a phase is completed.
 - **Bell removed** from the home header (user request; notifications are out of scope — no indicator was added).
 - **`iconButton`/`iconGhost` render true circles**: the base `minHeight` (50) was overriding the 40-width icon-button variant and stretching it into a capsule; the variants now pin height + minHeight to `controlHeight.iconButton`.
 
-**Verification**: `npx tsc --noEmit` clean · `npx expo lint` clean · prettier clean · route walk `/`, `/home`, `/applications`, `/applications/add`, `/companies`, `/profile` all HTTP 200 on a fresh dev server. Device confirmation pending the Group 6 Expo Go walk.
+**Verification**: `npx tsc --noEmit` clean · `npx expo lint` clean · prettier clean · route walk `/`, `/home`, `/applications`, `/applications/add`, `/companies`, `/profile` all HTTP 200 on a fresh dev server. **User-confirmed in Expo Go (2026-12-05)** after the follow-up pass (commit `2a0785e`: bars restored to the lighter-purple linear gradient with lavender zero-day stubs — the green-pastel interpretation was rejected; light chips confirmed; small live spinners added above every initial skeleton state because the static skeletons alone read as inert during network waits).
 
 #### 9.2 — Swap mock repositories for Neon implementations (plan Group 6, code portion)
 
