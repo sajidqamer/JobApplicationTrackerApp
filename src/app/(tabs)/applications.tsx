@@ -8,6 +8,7 @@ import {
   EmptyState,
   ErrorState,
   FilterChips,
+  Logo,
   SearchInput,
   Skeleton,
 } from "@/components/ui";
@@ -28,15 +29,23 @@ import type { Application, ApplicationSortOrder, ApplicationStatusFilter } from 
 function ApplicationRow({
   application,
   companyName,
+  companyLogoUrl,
   onPress,
 }: {
   application: Application;
   companyName: string;
+  companyLogoUrl?: string;
   onPress: () => void;
 }) {
   return (
     <ApplicationCard
-      logo={<Text style={styles.logoText}>{initialsOf(companyName)}</Text>}
+      logo={
+        companyLogoUrl ? (
+          <Logo source={companyLogoUrl} letter={initialsOf(companyName)} />
+        ) : (
+          <Text style={styles.logoText}>{initialsOf(companyName)}</Text>
+        )
+      }
       jobTitle={application.jobTitle}
       company={companyName}
       workType={WORK_TYPE_LABELS[application.workType]}
@@ -151,9 +160,10 @@ export default function ApplicationsScreen() {
               <ApplicationRow
                 key={application.id}
                 application={application}
-                // companyId → name via repository-read companies (never mock
-                // data imports — D1).
+                // companyId → name/logo via repository-read companies (never
+                // mock data imports — D1).
                 companyName={companiesById[application.companyId]?.name ?? "Unknown company"}
+                companyLogoUrl={companiesById[application.companyId]?.logoUrl}
                 onPress={() => navigateToDetail(application)}
               />
             ))}

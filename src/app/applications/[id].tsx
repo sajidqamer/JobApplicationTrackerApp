@@ -179,7 +179,8 @@ export default function ApplicationDetailScreen() {
       <View style={styles.stack}>
         {/* Detail block */}
         <View style={styles.titleBlock}>
-          <Logo letter={initialsOf(companyName)} size={52} />
+          {/* Phase 9.3: real logo when present, letter-mark fallback. */}
+          <Logo source={company?.logoUrl} letter={initialsOf(companyName)} size={52} />
           <View style={styles.titleText}>
             <Text style={styles.jobTitle}>{application.jobTitle}</Text>
             <Text style={styles.companyName}>{companyName}</Text>

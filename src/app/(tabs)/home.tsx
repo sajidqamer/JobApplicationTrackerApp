@@ -9,6 +9,7 @@ import {
   Button,
   EmptyState,
   ErrorState,
+  Logo,
   MetricCard,
   SectionHeading,
   Skeleton,
@@ -33,15 +34,23 @@ const NOW = new Date();
 function RecentApplicationRow({
   application,
   companyName,
+  companyLogoUrl,
   onPress,
 }: {
   application: Application;
   companyName: string;
+  companyLogoUrl?: string;
   onPress: () => void;
 }) {
   return (
     <ApplicationCard
-      logo={<Text style={styles.logoText}>{initialsOf(companyName)}</Text>}
+      logo={
+        companyLogoUrl ? (
+          <Logo source={companyLogoUrl} letter={initialsOf(companyName)} />
+        ) : (
+          <Text style={styles.logoText}>{initialsOf(companyName)}</Text>
+        )
+      }
       jobTitle={application.jobTitle}
       company={companyName}
       workType={WORK_TYPE_LABELS[application.workType]}
@@ -192,6 +201,7 @@ export default function HomeScreen() {
                       key={application.id}
                       application={application}
                       companyName={companiesById[application.companyId]?.name ?? "Unknown company"}
+                      companyLogoUrl={companiesById[application.companyId]?.logoUrl}
                       onPress={() => navigateToDetail(application)}
                     />
                   ))}
